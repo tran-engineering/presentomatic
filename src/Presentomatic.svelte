@@ -1,12 +1,13 @@
 <script lang="ts">
   import './styles/colors.scss';
   import './styles/presentomatic.scss';
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
 
   import { MarkdownParser } from './util/MarkdownParser';
   import { parseFrontMatter, resolveCssFiles } from './util/frontMatter.js';
   import { applyTheme } from './themes/applyTheme';
   import { mermaidThemeConfig, type MermaidThemeConfig } from './themes/palettes';
+  import { addStylesheets } from './util/stylesheets';
   import Slide from './presentomatic/Slide.svelte';
   import { type Slide as SlideType } from './util/MarkdownParser';
   import Navigation from './presentomatic/Navigation.svelte';
@@ -23,44 +24,81 @@
 
   let slides: SlideType[] = [];
 
-  // Presentation-directory stylesheets for this deck; set once the front matter is read.
-  let cssFiles: string[] = [];
-  let configErrors: string[] = [];
+  // Presentation-directory stylesheets for this deck; added once the front matter is read.
+  let cssLinks: HTMLLinkElement[] = [];
+  let errorTitle = '';
+  let errorMessages: string[] = [];
   let mermaidTheme: MermaidThemeConfig | null = null;
 
+  // Signals to `presentomatic pdf` (and other automation) when the current slide is fully
+  // rendered: `data-presentomatic-ready` is the slide number, or `error`. `data-slide-count`
+  // is the number of slides in the deck.
+  const root = document.documentElement;
+
+  function showError(title: string, messages: string[]) {
+    errorTitle = title;
+    errorMessages = messages;
+    root.dataset.presentomaticReady = 'error';
+  }
+
   onMount(async () => {
-    const md = await (await fetch(file)).text();
-    const { config, body, errors, warnings } = parseFrontMatter(md);
-    const css = resolveCssFiles(config.include_css_files, CSS_FILES);
-    for (const warning of [...warnings, ...css.warnings]) {
-      console.warn(`${file}: ${warning}`);
-    }
-    if (errors.length > 0) {
-      configErrors = errors;
-      return;
-    }
+    try {
+      const md = await (await fetch(file)).text();
+      const { config, body, errors, warnings } = parseFrontMatter(md);
+      const css = resolveCssFiles(config.include_css_files, CSS_FILES);
+      for (const warning of [...warnings, ...css.warnings]) {
+        console.warn(`${file}: ${warning}`);
+      }
+      if (errors.length > 0) {
+        showError(`Invalid front matter in ${file}`, errors);
+        return;
+      }
 
-    disableAnimations = urlDisablesAnimations || !config.animations;
-    cssFiles = css.files;
+      disableAnimations = urlDisablesAnimations || !config.animations;
+      const stylesheets = addStylesheets(css.files);
+      cssLinks = stylesheets.links;
 
-    // Wait for the theme's styles so no slide is ever shown (or exported to PDF) unthemed.
-    const [palette, parsedSlides] = await Promise.all([
-      applyTheme(config.theme),
-      MarkdownParser.mdToSlides(body)
-    ]);
-    mermaidTheme = mermaidThemeConfig(palette);
-    slides = parsedSlides;
-    currentSlide = slides[0];
-    const requestedPage = parseInt(window.location.hash.replace('#', ''));
-    navigate(requestedPage);
+      // Wait for the theme's and the deck's styles so no slide is ever shown (or exported
+      // to PDF) unstyled.
+      const [palette, parsedSlides] = await Promise.all([
+        applyTheme(config.theme),
+        MarkdownParser.mdToSlides(body),
+        stylesheets.loaded
+      ]);
+      mermaidTheme = mermaidThemeConfig(palette);
+      slides = parsedSlides;
+      root.dataset.slideCount = String(slides.length);
+      currentSlide = slides[0];
+      const requestedPage = parseInt(window.location.hash.replace('#', ''));
+      navigate(requestedPage);
+    } catch (error) {
+      console.error(error);
+      showError(`Could not show ${file}`, [error instanceof Error ? error.message : String(error)]);
+    }
   });
+
+  onDestroy(() => {
+    cssLinks.forEach((link) => link.remove());
+    delete root.dataset.presentomaticReady;
+    delete root.dataset.slideCount;
+  });
+
+  function handleSlideRendered(slide: SlideType) {
+    if (slide === currentSlide) {
+      root.dataset.presentomaticReady = String(getSlideNum(slide));
+    }
+  }
 
   function navigate(to: number) {
     if (isNaN(to) || to < 1 || to > slides.length) {
       return;
     } else {
       window.location.hash = `#${to}`;
-      currentSlide = slides[to - 1];
+      if (slides[to - 1] !== currentSlide) {
+        // Not ready again until the new slide reports that it has rendered.
+        delete root.dataset.presentomaticReady;
+        currentSlide = slides[to - 1];
+      }
     }
   }
 
@@ -88,17 +126,14 @@
 <svelte:head>
   <title>🖵 {currentSlide?.title}</title>
   <link rel="icon" href={favicon} />
-  {#each cssFiles as cssFile (cssFile)}
-    <link rel="stylesheet" href={cssFile} />
-  {/each}
 </svelte:head>
 
 <main>
-  {#if configErrors.length > 0}
+  {#if errorMessages.length > 0}
     <div class="config-error" role="alert">
-      <h2>Invalid front matter in {file}</h2>
+      <h2>{errorTitle}</h2>
       <ul>
-        {#each configErrors as error, index (index)}
+        {#each errorMessages as error, index (index)}
           <li>{error}</li>
         {/each}
       </ul>
@@ -110,8 +145,16 @@
       {mermaidTheme}
       nextSlide={() => nextSlide()}
       previousSlide={() => previousSlide()}
+      onrendered={handleSlideRendered}
     />
   {/if}
 </main>
 <Laserpointer />
-<Navigation {slides} {currentSlide} {disableAnimations} currentFile={file} files={MARKDOWN_FILES} />
+<Navigation
+  {slides}
+  {currentSlide}
+  {disableAnimations}
+  hideControls={urlDisablesAnimations}
+  currentFile={file}
+  files={MARKDOWN_FILES}
+/>

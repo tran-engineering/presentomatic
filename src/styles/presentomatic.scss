@@ -62,10 +62,6 @@ div.slide {
     opacity: 1;
   }
 
-  :global(> *) {
-    opacity: 0;
-  }
-
   &.title-slide {
     background-color: var(--title-slide-bg);
     color: var(--title-slide-fg);

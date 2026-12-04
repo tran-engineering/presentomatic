@@ -14,7 +14,8 @@ const markdownStyles: Record<ThemeBase, () => Promise<unknown>> = {
  * parsing has already warned about them).
  */
 export async function applyTheme(name: string): Promise<Palette> {
-  const themeName = name in PALETTES ? name : 'default';
+  // Own properties only: names like "constructor" exist on Object.prototype.
+  const themeName = Object.hasOwn(PALETTES, name) ? name : 'default';
   const palette = PALETTES[themeName];
 
   await Promise.all([markdownStyles[palette.base](), palette.codeStyle()]);

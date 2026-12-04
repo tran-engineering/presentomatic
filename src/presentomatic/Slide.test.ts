@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, waitFor } from '@testing-library/svelte';
+import { render, waitFor, fireEvent } from '@testing-library/svelte';
 import Slide from './Slide.svelte';
 import { PALETTES, mermaidThemeConfig } from '../themes/palettes';
 
@@ -55,5 +55,83 @@ describe('Slide Mermaid theme', () => {
     renderSlide();
     await waitFor(() => expect(mermaid.run).toHaveBeenCalled());
     expect(mermaid.initialize).not.toHaveBeenCalled();
+  });
+});
+
+describe('Slide list reveals', () => {
+  const listSlide = {
+    page: 1,
+    isTitleSlide: false,
+    title: 'List',
+    html: '<section><h2>List</h2><ul><li>One</li><li>Two</li></ul></section>',
+    options: { 'animate-li': true }
+  };
+
+  function renderList(disableAnimations: boolean) {
+    const nextSlide = vi.fn();
+    const previousSlide = vi.fn();
+    const { container } = render(Slide, {
+      props: { slide: listSlide, disableAnimations, nextSlide, previousSlide }
+    });
+    return { container, nextSlide, previousSlide };
+  }
+
+  it('with animations off, arrow keys change slides and never hide list items', async () => {
+    const { container, nextSlide, previousSlide } = renderList(true);
+
+    await fireEvent.keyDown(window, { code: 'ArrowLeft' });
+    expect(previousSlide).toHaveBeenCalledTimes(1);
+    expect(container.querySelectorAll('li.hidden')).toHaveLength(0);
+
+    await fireEvent.keyDown(window, { code: 'ArrowRight' });
+    expect(nextSlide).toHaveBeenCalledTimes(1);
+  });
+
+  it('with animations on, ArrowRight reveals hidden items before changing slides', async () => {
+    const { container, nextSlide } = renderList(false);
+    await waitFor(() => expect(container.querySelectorAll('li.hidden')).toHaveLength(2));
+
+    await fireEvent.keyDown(window, { code: 'ArrowRight' });
+    expect(container.querySelectorAll('li.hidden')).toHaveLength(1);
+    expect(nextSlide).not.toHaveBeenCalled();
+  });
+});
+
+describe('Slide rendering report', () => {
+  it('calls onrendered once its diagrams are drawn', async () => {
+    let finishDiagram!: () => void;
+    mermaid.run.mockImplementationOnce(() => new Promise<void>((r) => (finishDiagram = r)));
+    const onrendered = vi.fn();
+    render(Slide, {
+      props: {
+        slide: diagramSlide,
+        disableAnimations: true,
+        nextSlide: () => {},
+        previousSlide: () => {},
+        onrendered
+      }
+    });
+
+    await waitFor(() => expect(mermaid.run).toHaveBeenCalled());
+    expect(onrendered).not.toHaveBeenCalled();
+    finishDiagram();
+    await waitFor(() => expect(onrendered).toHaveBeenCalledWith(diagramSlide));
+  });
+
+  it('still reports a slide whose diagram fails to render', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    mermaid.run.mockImplementationOnce(() => Promise.reject(new Error('Parse error')));
+    const onrendered = vi.fn();
+    render(Slide, {
+      props: {
+        slide: diagramSlide,
+        disableAnimations: true,
+        nextSlide: () => {},
+        previousSlide: () => {},
+        onrendered
+      }
+    });
+
+    await waitFor(() => expect(onrendered).toHaveBeenCalledWith(diagramSlide));
   });
 });

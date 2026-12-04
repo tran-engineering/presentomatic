@@ -8,14 +8,14 @@ Markdown presentations made simple.
 
 Browse the files in this directory to explore each feature set:
 
-| File                       | What it covers                            |
-| -------------------------- | ----------------------------------------- |
-| `01-title-and-text.md`     | Slide types, text formatting, tables      |
-| `02-code-highlighting.md`  | Syntax highlighting for 10+ languages     |
-| `03-diagrams.md`           | Mermaid charts with fullscreen pan & zoom |
-| `04-lists-and-animations.md` | Animated list reveals, navigate-by-item |
-| `05-images-and-layout.md`  | Images, custom CSS, PDF & static export   |
-| `06-configuration.md`     | Front matter: themes, animations, CSS     |
+| File                         | What it covers            |
+| ---------------------------- | ------------------------- |
+| `01-title-and-text.md`       | Slide types, text, tables |
+| `02-code-highlighting.md`    | Code highlighting         |
+| `03-diagrams.md`             | Mermaid diagrams          |
+| `04-lists-and-animations.md` | List reveals, animations  |
+| `05-images-and-layout.md`    | Images, CSS, export       |
+| `06-configuration.md`        | Themes and front matter   |
 
 Use the **Previous / Next** buttons at the bottom to switch between files.
 
@@ -45,28 +45,27 @@ More content.
 
 ## Quick Feature Overview
 
-- **Syntax highlighting** — 10+ languages via highlight.js, click to copy
-- **Mermaid diagrams** — flowcharts, sequences, ERDs, Gantt, pie, git graphs
-- **Fullscreen diagram overlay** — pan & zoom with click or Escape to close
-- **Animated list reveals** — step through bullet points with `→`
+- **Themes** — 12 built-in color themes, set per file in front matter
+- **Syntax highlighting** — 10+ languages, click to copy
+- **Mermaid diagrams** — with fullscreen pan & zoom
+- **List reveals** — step through bullet points with `→`
 - **Laser pointer** — press **L** to draw on screen
-- **Custom CSS** — drop a `.css` file in your presentation directory
-- **Multi-file support** — split talks across multiple `.md` files
-- **PDF export** — `presentomatic pdf .`
-- **Static build** — `presentomatic build .`
+- **Custom CSS** — drop a `.css` file next to your slides
+- **Multiple files** — split a talk across several `.md` files
+- **Export** — `presentomatic pdf` or `presentomatic build`
 
 ---
 
 ## Keyboard Shortcuts
 
-| Key       | Action                                    |
-| --------- | ----------------------------------------- |
-| **→**     | Next slide (or next list item)            |
-| **←**     | Previous slide (or previous list item)    |
-| **Home**  | First slide                               |
-| **End**   | Last slide                                |
-| **L**     | Toggle laser pointer                      |
-| **Esc**   | Close fullscreen diagram overlay          |
+| Key      | Action                                 |
+| -------- | -------------------------------------- |
+| **→**    | Next slide (or next list item)         |
+| **←**    | Previous slide (or previous list item) |
+| **Home** | First slide                            |
+| **End**  | Last slide                             |
+| **L**    | Toggle laser pointer                   |
+| **Esc**  | Close fullscreen diagram overlay       |
 
 ---
 

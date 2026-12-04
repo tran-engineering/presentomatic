@@ -103,7 +103,15 @@ export function parseFrontMatter(markdown) {
     }
   }
 
-  // An empty value (`theme:`) means "not set", same as leaving the key out.
+  // An empty value (`theme:`) means "not set", same as leaving the key out. An explicit
+  // `null` or `~` is reported, since it is more likely a mistake than a request for the default.
+  for (const key of SUPPORTED_KEYS) {
+    if (entries[key] === null && !isEmptyValue(match[1], key)) {
+      errors.push(
+        `"${key}" is set to null. Leave the value empty or remove the line to use the default.`
+      );
+    }
+  }
   const { theme, animations, include_css_files } = entries;
 
   if (theme != null) {
@@ -120,7 +128,7 @@ export function parseFrontMatter(markdown) {
 
   if (animations != null) {
     if (typeof animations !== 'boolean') {
-      errors.push(`"animations" must be true or false, not ${JSON.stringify(animations)}.`);
+      errors.push(`"animations" must be true or false, not ${describeValue(animations)}.`);
     } else {
       config.animations = animations;
     }
@@ -140,6 +148,29 @@ export function parseFrontMatter(markdown) {
   }
 
   return result;
+}
+
+/**
+ * Whether `key` is written with nothing after the colon (`key:` or `key:  # comment`).
+ *
+ * @param {string} block The front-matter block's text.
+ * @param {string} key
+ */
+function isEmptyValue(block, key) {
+  return new RegExp(`^${key}[ \\t]*:[ \\t]*(?:#.*)?$`, 'm').test(block);
+}
+
+/**
+ * Describes a YAML value for an error message. Never serializes containers, which
+ * can be cyclic through YAML aliases (`animations: &a [*a]`).
+ *
+ * @param {unknown} value
+ */
+function describeValue(value) {
+  if (typeof value === 'string') return JSON.stringify(value);
+  if (Array.isArray(value)) return 'a list';
+  if (value !== null && typeof value === 'object') return 'a mapping';
+  return String(value);
 }
 
 /**

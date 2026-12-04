@@ -9,7 +9,6 @@ import fs from 'node:fs/promises';
 import path from 'path';
 import pdflib from 'pdf-lib';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { parseFrontMatter } from './src/util/frontMatter.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
@@ -125,33 +124,41 @@ program
     });
 
     for (const file of JSON.parse(c.define.MARKDOWN_FILES)) {
-      // Count slides in the body only: the front-matter block's `---` lines are not slide separators.
-      const { body } = parseFrontMatter(await fs.readFile(path.join(arg, file), 'utf-8'));
-      const countPages = body.split(/\r?\n/).filter((l) => l === '---').length + 1;
-      console.log(`Total pages: ${countPages}`);
-      const urls = [];
-      for (let i = 0; i < countPages; i++) {
-        urls.push(`${server.resolvedUrls.local[0]}?f=${file}&no-animations#${i + 1}`);
-      }
+      const baseUrl = `${server.resolvedUrls.local[0]}?f=${encodeURIComponent(file)}&no-animations`;
       const page = await browser.newPage();
-      const pdfDoc = await pdflib.PDFDocument.create();
+      try {
+        const pdfDoc = await pdflib.PDFDocument.create();
+        // The app reports the slide count itself, so separators inside code blocks and
+        // front matter can't be miscounted.
+        let slideCount = 1;
+        for (let slide = 1; slide <= slideCount; slide++) {
+          const url = `${baseUrl}#${slide}`;
+          console.log(`Goto ${url}`);
+          await page.goto(url);
+          await waitForRenderedSlide(page, slide);
+          if (slide === 1) {
+            slideCount = Number(
+              await page.evaluate(() => document.documentElement.dataset.slideCount)
+            );
+            console.log(`Total pages: ${slideCount}`);
+          }
+          const pdfBytes = await page.pdf({ format: 'A4', landscape: true, printBackground: true });
+          const pdfPage = await pdflib.PDFDocument.load(pdfBytes);
+          const [p] = await pdfDoc.copyPages(pdfPage, [0]);
+          pdfDoc.addPage(p);
+        }
 
-      for (const url of urls) {
-        console.log(`Goto ${url}`);
-        await page.goto(url);
-        await delay(300); // Wait for the page to load
-        const pdfBytes = await page.pdf({ format: 'A4', landscape: true, printBackground: true });
-        const pdfPage = await pdflib.PDFDocument.load(pdfBytes);
-        const [p] = await pdfDoc.copyPages(pdfPage, [0]);
-        pdfDoc.addPage(p);
+        const outFile = file.replace('.md', '.pdf');
+        const pdfBytes = await pdfDoc.save();
+        const realPath = resolve(options.output, outFile);
+        await fs.writeFile(realPath, pdfBytes);
+        console.log(`PDF saved to ${realPath}`);
+      } catch (error) {
+        console.error(`Could not export ${file}: ${error.message}`);
+        process.exitCode = 1;
+      } finally {
+        await page.close();
       }
-
-      const outFile = file.replace('.md', '.pdf');
-
-      const pdfBytes = await pdfDoc.save();
-      const realPath = resolve(options.output, outFile);
-      await fs.writeFile(realPath, pdfBytes);
-      console.log(`PDF saved to ${realPath}`);
     }
     await browser.close();
     await server.close();
@@ -161,20 +168,13 @@ program
   .command('setup-github-workflow')
   .description('Create a GitHub Actions workflow to deploy the presentation to GitHub Pages')
   .option('-b, --branch <branch>', 'Branch to deploy from', 'main')
-  .argument(
-    '[string]',
-    'Path to the presentation directory, relative to the repo root',
-    '.'
-  )
+  .argument('[string]', 'Path to the presentation directory, relative to the repo root', '.')
   .action(async (arg, options) => {
     const workflowDir = resolve('.github', 'workflows');
     await fs.mkdir(workflowDir, { recursive: true });
 
     const workflowPath = path.join(workflowDir, 'static.yml');
-    const buildStep =
-      arg === '.'
-        ? `npx presentomatic build`
-        : `npx presentomatic build ${arg}`;
+    const buildStep = arg === '.' ? `npx presentomatic build` : `npx presentomatic build ${arg}`;
 
     const workflow = `# Simple workflow for deploying static content to GitHub Pages
 name: Deploy a Presentomatic slide show to GitHub Pages
@@ -228,7 +228,9 @@ jobs:
       const remote = execSync('git remote get-url origin', { encoding: 'utf-8' }).trim();
       const match = remote.match(/github\.com[:/](.+?)(?:\.git)?$/);
       if (match) pagesUrl = `https://github.com/${match[1]}/settings/pages`;
-    } catch {}
+    } catch {
+      // No git remote: keep the generic settings URL.
+    }
 
     console.log(`\nNext step: enable GitHub Pages for this repository.`);
     console.log(`  ${pagesUrl}`);
@@ -237,8 +239,34 @@ jobs:
 
 program.parse();
 
-function delay(time) {
-  return new Promise(function (resolve) {
-    setTimeout(resolve, time);
-  });
+const SLIDE_RENDER_TIMEOUT_MS = 30_000;
+
+// Waits until the app reports that slide `slide` is fully rendered (theme, presentation CSS,
+// code highlighting and Mermaid diagrams), then for web fonts. Throws if the deck shows an
+// error. If a slide never reports, it is captured anyway after a timeout, with a warning.
+async function waitForRenderedSlide(page, slide) {
+  let state;
+  try {
+    const handle = await page.waitForFunction(
+      (expected) => {
+        const ready = document.documentElement.dataset.presentomaticReady;
+        return ready === expected || ready === 'error' ? ready : false;
+      },
+      { timeout: SLIDE_RENDER_TIMEOUT_MS },
+      String(slide)
+    );
+    state = await handle.jsonValue();
+  } catch (error) {
+    if (error.name !== 'TimeoutError') throw error;
+    console.warn(
+      `Slide ${slide} did not finish rendering within ${SLIDE_RENDER_TIMEOUT_MS / 1000} s; capturing it anyway.`
+    );
+  }
+  if (state === 'error') {
+    const message = await page.evaluate(
+      () => document.querySelector('[role="alert"]')?.innerText ?? 'unknown error'
+    );
+    throw new Error(message.replace(/\n+/g, ' '));
+  }
+  await page.evaluate(() => document.fonts.ready);
 }

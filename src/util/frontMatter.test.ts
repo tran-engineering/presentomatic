@@ -146,6 +146,40 @@ describe('parseFrontMatter', () => {
     });
   });
 
+  describe('null values', () => {
+    it.each(['theme: null', 'animations: ~', 'include_css_files: null', 'theme: Null'])(
+      'reports an explicit null (%s)',
+      (line) => {
+        const result = parseFrontMatter(`---\n${line}\n---\n# Hi`);
+        expect(result.errors).toHaveLength(1);
+        expect(result.errors[0]).toMatch(
+          /is set to null\. Leave the value empty or remove the line/
+        );
+        expect(result.config).toEqual(DEFAULT_CONFIG);
+      }
+    );
+
+    it('treats an empty value with a comment as not set', () => {
+      const result = parseFrontMatter('---\ntheme:   # decide later\n---\n# Hi');
+      expect(result.errors).toEqual([]);
+      expect(result.config.theme).toBe('default');
+    });
+  });
+
+  describe('unusual values', () => {
+    it('reports a cyclic YAML alias without crashing', () => {
+      const result = parseFrontMatter('---\nanimations: &a [*a]\n---\n# Hi');
+      expect(result.errors).toEqual(['"animations" must be true or false, not a list.']);
+    });
+
+    it('describes mappings and numbers in the error', () => {
+      expect(parseFrontMatter('---\nanimations: {a: 1}\n---\n#').errors[0]).toContain(
+        'not a mapping'
+      );
+      expect(parseFrontMatter('---\nanimations: 3\n---\n#').errors[0]).toContain('not 3');
+    });
+  });
+
   describe('warnings', () => {
     it('warns about unknown keys and still applies the known ones', () => {
       const result = parseFrontMatter('---\ntheme: dark\ntransition: fade\n---\n# Hi');

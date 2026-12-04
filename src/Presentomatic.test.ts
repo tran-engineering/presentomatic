@@ -2,17 +2,40 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/svelte';
 import Presentomatic from './Presentomatic.svelte';
 
-// Lets a test hold applyTheme() open to check that slides wait for the theme.
-const themeGate = vi.hoisted(() => ({ wait: null as Promise<void> | null }));
+// Lets a test hold applyTheme() open (or make it fail) to check how slides wait for the theme.
+const themeGate = vi.hoisted(() => ({
+  wait: null as Promise<void> | null,
+  fail: null as Error | null
+}));
 vi.mock('./themes/applyTheme', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./themes/applyTheme')>();
   return {
     applyTheme: vi.fn(async (name: string) => {
       if (themeGate.wait) await themeGate.wait;
+      if (themeGate.fail) throw themeGate.fail;
       return actual.applyTheme(name);
     })
   };
 });
+
+// jsdom never loads stylesheets, so fire their `load` events ourselves, optionally held
+// back by a gate to check that slides wait for the deck's CSS.
+const stylesheetGate = vi.hoisted(() => ({ wait: null as Promise<void> | null }));
+vi.mock('./util/stylesheets', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./util/stylesheets')>();
+  return {
+    ...actual,
+    addStylesheets: (hrefs: string[]) => {
+      const result = actual.addStylesheets(hrefs);
+      Promise.resolve(stylesheetGate.wait).then(() =>
+        result.links.forEach((link) => link.dispatchEvent(new Event('load')))
+      );
+      return result;
+    }
+  };
+});
+
+const ready = () => document.documentElement.dataset.presentomaticReady;
 
 const mockMarkdown = `# Slide 1
 First slide content
@@ -46,6 +69,8 @@ describe('Presentomatic', () => {
   beforeEach(() => {
     markdownToServe = mockMarkdown;
     themeGate.wait = null;
+    themeGate.fail = null;
+    stylesheetGate.wait = null;
     vi.stubGlobal(
       'fetch',
       vi.fn(() =>
@@ -252,6 +277,68 @@ describe('Presentomatic', () => {
         expect(document.documentElement.dataset.theme).toBe('default');
         expect(warn).toHaveBeenCalledWith(expect.stringContaining('Unknown theme "neon"'));
       });
+    });
+  });
+
+  describe('readiness for PDF export', () => {
+    it('reports the slide count and the rendered slide', async () => {
+      render(Presentomatic);
+      await waitFor(() => expect(ready()).toBe('1'));
+      expect(document.documentElement.dataset.slideCount).toBe('3');
+    });
+
+    it('reports the new slide after navigating, and not before it has rendered', async () => {
+      render(Presentomatic);
+      await waitFor(() => expect(ready()).toBe('1'));
+
+      window.location.hash = '#2';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      expect(ready()).not.toBe('1');
+      await waitFor(() => expect(ready()).toBe('2'));
+      expect(screen.getByText('Second slide content')).toBeInTheDocument();
+    });
+
+    it('reports an error for invalid front matter', async () => {
+      markdownToServe = `---\nanimations: "maybe"\n---\n${mockMarkdown}`;
+      render(Presentomatic);
+      await waitFor(() => expect(ready()).toBe('error'));
+    });
+  });
+
+  describe('loading failures', () => {
+    it('shows an error instead of a blank deck when the theme fails to load', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      themeGate.fail = new Error('Failed to fetch dynamically imported module: nord.css');
+      render(Presentomatic);
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent('Could not show test.md');
+      expect(alert).toHaveTextContent('Failed to fetch dynamically imported module: nord.css');
+      expect(ready()).toBe('error');
+    });
+
+    it('shows an error when the markdown cannot be fetched', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() => Promise.reject(new TypeError('Failed to fetch')))
+      );
+      render(Presentomatic);
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Failed to fetch');
+    });
+
+    it('shows no slide until the presentation CSS has loaded', async () => {
+      let release!: () => void;
+      stylesheetGate.wait = new Promise((resolve) => (release = resolve));
+      render(Presentomatic);
+
+      await waitFor(() => expect(stylesheetHrefs()).toEqual(['a.css', 'b.css', 'c.css']));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(screen.queryByText('First slide content')).not.toBeInTheDocument();
+
+      release();
+      await screen.findByText('First slide content');
     });
   });
 });

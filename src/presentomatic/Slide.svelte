@@ -5,7 +5,15 @@
   import MermaidOverlay from './MermaidOverlay.svelte';
 
   // mermaidTheme: Mermaid settings for the deck's theme, or null to keep Mermaid's defaults.
-  let { slide, disableAnimations, nextSlide, previousSlide, mermaidTheme = null } = $props();
+  // onrendered(slide): called once the slide's code highlighting and diagrams are done.
+  let {
+    slide,
+    disableAnimations,
+    nextSlide,
+    previousSlide,
+    mermaidTheme = null,
+    onrendered = () => {}
+  } = $props();
 
   let slideContainer;
 
@@ -102,9 +110,15 @@
 
   $effect(() => {
     console.log('Slide options:', slide?.options); // needed to make a dependency to slide
+    const renderingSlide = slide;
+    const rendering: Promise<unknown>[] = [];
     const codeBlocks = document.querySelectorAll<HTMLPreElement>('pre:not([mermaid])');
     if (codeBlocks.length > 0) {
-      loadAndHighlight(codeBlocks);
+      rendering.push(
+        loadAndHighlight(codeBlocks).catch((error) =>
+          console.error('highlight.js: failed to highlight code', error)
+        )
+      );
     }
 
     if (!disableAnimations) {
@@ -127,27 +141,35 @@
     const mermaidNodes = slideContainer.querySelectorAll('pre[mermaid]');
     if (mermaidNodes.length > 0) {
       console.log('mermaidy');
-      import('mermaid').then(({ default: mermaid }) => {
-        console.log('mermaid loaded');
-        if (mermaidTheme) {
-          mermaid.initialize({ startOnLoad: false, ...mermaidTheme });
-        }
-        mermaid.run({ nodes: mermaidNodes }).then(() => {
-          mermaidNodes.forEach((node: Element) => {
-            const svg = node.querySelector('svg');
-            if (!svg) return;
-            svg.style.cursor = 'pointer';
-            svg.addEventListener('click', () => (overlaySvg = svg));
-          });
-        });
-      });
+      rendering.push(
+        import('mermaid')
+          .then(({ default: mermaid }) => {
+            console.log('mermaid loaded');
+            if (mermaidTheme) {
+              mermaid.initialize({ startOnLoad: false, ...mermaidTheme });
+            }
+            return mermaid.run({ nodes: mermaidNodes });
+          })
+          .then(() => {
+            mermaidNodes.forEach((node: Element) => {
+              const svg = node.querySelector('svg');
+              if (!svg) return;
+              svg.style.cursor = 'pointer';
+              svg.addEventListener('click', () => (overlaySvg = svg));
+            });
+          })
+          .catch((error) => console.error('mermaid: failed to render diagram', error))
+      );
     }
+
+    Promise.all(rendering).then(() => onrendered(renderingSlide));
   });
 
   function keydown(ev: KeyboardEvent) {
     switch (ev.code) {
       case 'ArrowLeft': {
-        if (!slide.options['animate-li']) {
+        // With animations off all list items are shown, so arrows just change slides.
+        if (!slide.options['animate-li'] || disableAnimations) {
           previousSlide();
           return;
         }
@@ -162,7 +184,8 @@
         break;
       }
       case 'ArrowRight': {
-        if (!slide.options['animate-li']) {
+        // With animations off all list items are shown, so arrows just change slides.
+        if (!slide.options['animate-li'] || disableAnimations) {
           nextSlide();
           return;
         }

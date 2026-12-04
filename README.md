@@ -103,7 +103,7 @@ include_css_files: [brand.css]
 
 - Settings apply only to the file they are in. Other `.md` files in the same directory keep their own settings.
 - The block must start on the first line with `---`, end at the next `---` line, and set at least one of the keys above. Otherwise the file is read as ordinary slides, so files that start with a `---` slide separator keep working.
-- Leaving a key out, or leaving its value empty (`theme:`), uses the default.
+- Leaving a key out, or leaving its value empty (`theme:`), uses the default. An explicit `null` or `~` is reported as an error.
 - Lists can be written inline (`[a.css, b.css]`) or one item per line (`- a.css`).
 - `?no-animations` in the URL always turns animations off, even with `animations: true`. PDF export relies on this.
 - If the block is not valid YAML, or a value has the wrong type (for example `animations: yes`: use `true` or `false`), the deck shows an error naming the problem instead of the slides. Unknown keys, unknown theme names, and CSS files that don't exist are ignored, with a warning in the browser console.
@@ -202,7 +202,7 @@ Every command takes an optional path to the presentation directory (default: the
 presentomatic pdf .
 ```
 
-Creates `<name>.pdf` for each Markdown file, with one landscape A4 page per slide and animations disabled.
+Creates `<name>.pdf` for each Markdown file, with one landscape A4 page per slide and animations disabled. Each page is captured once the slide has fully rendered, including its theme, CSS, code highlighting, and Mermaid diagrams. A deck that shows an error (for example, invalid front matter) is reported and skipped, and the command exits with a non-zero status.
 
 ### Static site
 

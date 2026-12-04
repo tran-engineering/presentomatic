@@ -121,6 +121,14 @@ describe('applyTheme', () => {
     expect(styles[0].textContent).toBe(paletteCss(PALETTES['gruvbox-light']));
   });
 
+  it.each(['constructor', 'toString', '__proto__', 'hasOwnProperty'])(
+    'falls back to default for the Object.prototype name %s',
+    async (name) => {
+      expect(await applyTheme(name)).toBe(PALETTES.default);
+      expect(document.documentElement.dataset.theme).toBe('default');
+    }
+  );
+
   it('falls back to the default palette for an unknown name', async () => {
     expect(await applyTheme('neon')).toBe(PALETTES.default);
     expect(document.documentElement.dataset.theme).toBe('default');

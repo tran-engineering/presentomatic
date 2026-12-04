@@ -1,19 +1,29 @@
 <script lang="ts">
   import * as d3 from 'd3';
 
-  const { slides, currentSlide, disableAnimations, currentFile, files } = $props();
+  // hideControls: never show the controls (`?no-animations`, used for PDF export).
+  // disableAnimations: show and hide the controls instantly instead of animating them.
+  const {
+    slides,
+    currentSlide,
+    disableAnimations,
+    hideControls = false,
+    currentFile,
+    files
+  } = $props();
 
   let visible = false;
   let fadeOutRef = undefined;
   let slideContainer: HTMLElement;
   let fileContainer: HTMLElement = $state()!;
 
-  function fadeIn() {
-    if (disableAnimations) return;
-    if (fadeOutRef) {
-      clearTimeout(fadeOutRef);
-    }
-    if (!visible) {
+  function setControlsVisible(show: boolean) {
+    const opacity = show ? 1 : 0;
+    if (disableAnimations) {
+      // Show or hide instantly.
+      d3.select(slideContainer).selectAll('button').interrupt('fader').style('opacity', opacity);
+      d3.select(fileContainer).selectAll('*').interrupt('filefader').style('opacity', opacity);
+    } else if (show) {
       d3.select(slideContainer)
         .selectAll('button')
         .style('transform', 'rotate(20deg)')
@@ -29,11 +39,7 @@
         .transition('filefader')
         .duration(200)
         .style('opacity', 1);
-
-      visible = true;
-    }
-    fadeOutRef = setTimeout(() => {
-      visible = false;
+    } else {
       d3.select(slideContainer)
         .selectAll('button')
         .transition('fader')
@@ -46,6 +52,21 @@
         .transition('filefader')
         .duration(200)
         .style('opacity', 0);
+    }
+  }
+
+  function fadeIn() {
+    if (hideControls) return;
+    if (fadeOutRef) {
+      clearTimeout(fadeOutRef);
+    }
+    if (!visible) {
+      setControlsVisible(true);
+      visible = true;
+    }
+    fadeOutRef = setTimeout(() => {
+      visible = false;
+      setControlsVisible(false);
     }, 3000);
   }
 
