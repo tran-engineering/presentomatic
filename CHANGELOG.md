@@ -1,3 +1,9 @@
+# [2.27.0](https://github.com/tran-engineering/presentomatic/compare/v2.26.7...v2.27.0) (2026-12-04)
+
+### Features
+
+* add front-matter support ([7708909](https://github.com/tran-engineering/presentomatic/commit/7708909a5c933cadfc260082ea133902d801bf7e))
+
 ## [2.26.7](https://github.com/tran-engineering/presentomatic/compare/v2.26.6...v2.26.7) (2026-10-17)
 
 
