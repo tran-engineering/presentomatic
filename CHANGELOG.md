@@ -1,3 +1,9 @@
+## [2.27.1](https://github.com/tran-engineering/presentomatic/compare/v2.27.0...v2.27.1) (2026-12-04)
+
+### Bug Fixes
+
+* multiple bugs ([d881e9c](https://github.com/tran-engineering/presentomatic/commit/d881e9c5ce7d9935a9b3e7129b61d273a3f3573b))
+
 # [2.27.0](https://github.com/tran-engineering/presentomatic/compare/v2.26.7...v2.27.0) (2026-12-04)
 
 ### Features
