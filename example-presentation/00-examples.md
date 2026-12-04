@@ -15,6 +15,7 @@ Browse the files in this directory to explore each feature set:
 | `03-diagrams.md`           | Mermaid charts with fullscreen pan & zoom |
 | `04-lists-and-animations.md` | Animated list reveals, navigate-by-item |
 | `05-images-and-layout.md`  | Images, custom CSS, PDF & static export   |
+| `06-configuration.md`     | Front matter: themes, animations, CSS     |
 
 Use the **Previous / Next** buttons at the bottom to switch between files.
 

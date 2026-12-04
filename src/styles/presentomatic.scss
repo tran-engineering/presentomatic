@@ -9,6 +9,21 @@ main {
   font-family: 'SN Pro', sans-serif !important;
 }
 
+.config-error {
+  padding: 5vh 10vw;
+  font-size: 3vmin;
+  color: var(--normal-slide-fg);
+
+  h2 {
+    margin-bottom: 1em;
+  }
+
+  ul {
+    list-style-type: disc;
+    padding-left: 1.5em;
+  }
+}
+
 div.slide {
   display: flex;
   gap: 0;
@@ -36,6 +51,11 @@ div.slide {
   transition: all 600ms;
 
   color: var(--normal-slide-fg);
+  background-color: var(--normal-slide-bg);
+
+  a {
+    color: var(--normal-slide-link);
+  }
 
   &[data-disable-animations='true'] {
     transition: none;
@@ -51,7 +71,7 @@ div.slide {
     color: var(--title-slide-fg);
 
     a {
-      color: #ccf;
+      color: var(--title-slide-link);
     }
   }
 
@@ -82,10 +102,10 @@ div.slide {
       content: '📋';
     }
 
-    color: #999;
+    color: var(--code-fg);
     display: block;
     border-radius: 0.4em;
-    background-color: #333;
+    background-color: var(--code-bg);
   }
 
   ul {
@@ -135,8 +155,7 @@ nav {
       padding: 0.1em;
       cursor: pointer;
       border-radius: 0.3em;
-      border: 1px solid black;
-      background-color: white;
+      border: 1px solid var(--nav-border);
       min-width: 2em;
       text-align: center;
       box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.3);
@@ -151,7 +170,7 @@ nav {
 
       &.selected {
         border-width: 2px;
-        border-color: red;
+        border-color: var(--nav-selected);
       }
     }
 
@@ -170,4 +189,39 @@ canvas.laserpointer {
   left: 0;
   width: 100vw;
   height: 100vh;
+}
+
+// Built-in themes other than `default`: derive Markdown surfaces (tables,
+// diagram and code backgrounds, rules) from the slide's own colors so they match
+// the palette instead of GitHub's light/dark greys. `default` keeps the
+// original look. `:where` keeps specificity low so presentation CSS can
+// override these.
+:where(:root[data-theme]:not([data-theme='default'])) div.slide {
+  --pm-surface: color-mix(in srgb, currentColor 7%, transparent);
+  --pm-rule: color-mix(in srgb, currentColor 25%, transparent);
+
+  pre,
+  table tr {
+    background-color: transparent;
+  }
+
+  pre[mermaid],
+  table tr:nth-child(2n) {
+    background-color: var(--pm-surface);
+  }
+
+  table tr,
+  table th,
+  table td {
+    border-color: var(--pm-rule);
+  }
+
+  blockquote {
+    border-left-color: var(--pm-rule);
+  }
+
+  h1,
+  h2 {
+    border-bottom-color: var(--pm-rule);
+  }
 }

@@ -4,7 +4,8 @@
   import 'd3-transition';
   import MermaidOverlay from './MermaidOverlay.svelte';
 
-  let { slide, disableAnimations, nextSlide, previousSlide } = $props();
+  // mermaidTheme: Mermaid settings for the deck's theme, or null to keep Mermaid's defaults.
+  let { slide, disableAnimations, nextSlide, previousSlide, mermaidTheme = null } = $props();
 
   let slideContainer;
 
@@ -128,6 +129,9 @@
       console.log('mermaidy');
       import('mermaid').then(({ default: mermaid }) => {
         console.log('mermaid loaded');
+        if (mermaidTheme) {
+          mermaid.initialize({ startOnLoad: false, ...mermaidTheme });
+        }
         mermaid.run({ nodes: mermaidNodes }).then(() => {
           mermaidNodes.forEach((node: Element) => {
             const svg = node.querySelector('svg');

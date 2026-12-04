@@ -17,6 +17,6 @@ export default defineConfig({
   },
   define: {
     MARKDOWN_FILES: JSON.stringify(['test.md', 'other.md']),
-    CSS_FILES: JSON.stringify([])
+    CSS_FILES: JSON.stringify(['a.css', 'b.css', 'c.css'])
   }
 });
