@@ -9,6 +9,7 @@ import fs from 'node:fs/promises';
 import path from 'path';
 import pdflib from 'pdf-lib';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { parseFrontMatter } from './src/util/frontMatter.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
@@ -124,12 +125,9 @@ program
     });
 
     for (const file of JSON.parse(c.define.MARKDOWN_FILES)) {
-      const countPages =
-        (
-          (await fs.readFile(path.join(arg, file), 'utf-8'))
-            .split(/\r?\n/)
-            .filter((l) => l === '---') || []
-        ).length + 1;
+      // Count slides in the body only: the front-matter block's `---` lines are not slide separators.
+      const { body } = parseFrontMatter(await fs.readFile(path.join(arg, file), 'utf-8'));
+      const countPages = body.split(/\r?\n/).filter((l) => l === '---').length + 1;
       console.log(`Total pages: ${countPages}`);
       const urls = [];
       for (let i = 0; i < countPages; i++) {

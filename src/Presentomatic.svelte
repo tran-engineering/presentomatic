@@ -1,11 +1,12 @@
 <script lang="ts">
   import './styles/colors.scss';
-  import 'github-markdown-css/github-markdown-light.css';
-  import 'highlight.js/scss/github-dark.scss';
   import './styles/presentomatic.scss';
   import { onMount } from 'svelte';
 
   import { MarkdownParser } from './util/MarkdownParser';
+  import { parseFrontMatter, resolveCssFiles } from './util/frontMatter.js';
+  import { applyTheme } from './themes/applyTheme';
+  import { mermaidThemeConfig, type MermaidThemeConfig } from './themes/palettes';
   import Slide from './presentomatic/Slide.svelte';
   import { type Slide as SlideType } from './util/MarkdownParser';
   import Navigation from './presentomatic/Navigation.svelte';
@@ -14,15 +15,41 @@
 
   const searchParams = new URLSearchParams(window.location.search);
   const file = searchParams.get('f') || MARKDOWN_FILES[0];
-  let disableAnimations = searchParams.get('no-animations') !== null;
+  // `?no-animations` always wins over the deck's front matter (the pdf command relies on it).
+  const urlDisablesAnimations = searchParams.get('no-animations') !== null;
+  let disableAnimations = urlDisablesAnimations;
 
   let currentSlide: SlideType | undefined;
 
   let slides: SlideType[] = [];
 
+  // Presentation-directory stylesheets for this deck; set once the front matter is read.
+  let cssFiles: string[] = [];
+  let configErrors: string[] = [];
+  let mermaidTheme: MermaidThemeConfig | null = null;
+
   onMount(async () => {
     const md = await (await fetch(file)).text();
-    slides = await MarkdownParser.mdToSlides(md);
+    const { config, body, errors, warnings } = parseFrontMatter(md);
+    const css = resolveCssFiles(config.include_css_files, CSS_FILES);
+    for (const warning of [...warnings, ...css.warnings]) {
+      console.warn(`${file}: ${warning}`);
+    }
+    if (errors.length > 0) {
+      configErrors = errors;
+      return;
+    }
+
+    disableAnimations = urlDisablesAnimations || !config.animations;
+    cssFiles = css.files;
+
+    // Wait for the theme's styles so no slide is ever shown (or exported to PDF) unthemed.
+    const [palette, parsedSlides] = await Promise.all([
+      applyTheme(config.theme),
+      MarkdownParser.mdToSlides(body)
+    ]);
+    mermaidTheme = mermaidThemeConfig(palette);
+    slides = parsedSlides;
     currentSlide = slides[0];
     const requestedPage = parseInt(window.location.hash.replace('#', ''));
     navigate(requestedPage);
@@ -61,16 +88,26 @@
 <svelte:head>
   <title>🖵 {currentSlide?.title}</title>
   <link rel="icon" href={favicon} />
-  {#each CSS_FILES || [] as cssFile (cssFile)}
+  {#each cssFiles as cssFile (cssFile)}
     <link rel="stylesheet" href={cssFile} />
   {/each}
 </svelte:head>
 
 <main>
-  {#if currentSlide}
+  {#if configErrors.length > 0}
+    <div class="config-error" role="alert">
+      <h2>Invalid front matter in {file}</h2>
+      <ul>
+        {#each configErrors as error, index (index)}
+          <li>{error}</li>
+        {/each}
+      </ul>
+    </div>
+  {:else if currentSlide}
     <Slide
       slide={currentSlide}
       {disableAnimations}
+      {mermaidTheme}
       nextSlide={() => nextSlide()}
       previousSlide={() => previousSlide()}
     />

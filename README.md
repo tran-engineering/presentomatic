@@ -14,7 +14,8 @@ A live example is available at https://tran-engineering.github.io/presentomatic.
 - Step-by-step list reveals
 - Laser pointer
 - Multiple Markdown files per presentation
-- Custom styling with your own CSS files
+- 12 built-in color themes, plus custom styling with your own CSS files
+- Per-deck settings (theme, animations, CSS files) in a front-matter block
 - Live reload while you edit
 - PDF export and static HTML build
 
@@ -80,6 +81,33 @@ Tomorrow will also be sunny.
 
 The [example presentation](example-presentation) demonstrates each of these features.
 
+## Deck configuration
+
+Start a Markdown file with a front-matter block to configure that deck:
+
+```md
+---
+theme: nord
+animations: false
+include_css_files: [brand.css]
+---
+
+# My Presentation
+```
+
+| Key                 | Value              | Default           | Effect                                                                                                               |
+| ------------------- | ------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `theme`             | theme name         | `default`         | Colors the deck with one of the [built-in themes](#themes).                                                          |
+| `animations`        | `true` or `false`  | `true`            | `false` turns off slide entrance animations and step-by-step list reveals (lists are shown in full).                 |
+| `include_css_files` | list of file names | every `.css` file | Loads only these `.css` files from the presentation directory, in the listed order. An empty list (`[]`) loads none. |
+
+- Settings apply only to the file they are in. Other `.md` files in the same directory keep their own settings.
+- The block must start on the first line with `---`, end at the next `---` line, and set at least one of the keys above. Otherwise the file is read as ordinary slides, so files that start with a `---` slide separator keep working.
+- Leaving a key out, or leaving its value empty (`theme:`), uses the default.
+- Lists can be written inline (`[a.css, b.css]`) or one item per line (`- a.css`).
+- `?no-animations` in the URL always turns animations off, even with `animations: true`. PDF export relies on this.
+- If the block is not valid YAML, or a value has the wrong type (for example `animations: yes`: use `true` or `false`), the deck shows an error naming the problem instead of the slides. Unknown keys, unknown theme names, and CSS files that don't exist are ignored, with a warning in the browser console.
+
 ## Presenting
 
 | Key         | Action                                 |
@@ -94,14 +122,43 @@ The current slide number is kept in the URL hash (for example `#3`), so you can 
 
 ## Custom styling
 
-Presentomatic includes every `.css` file in your presentation directory automatically. Override the theme by setting these CSS variables:
+### Themes
 
-| Variable            | Default   | Role                     |
-| ------------------- | --------- | ------------------------ |
-| `--title-slide-bg`  | `#1e5a96` | Title slide background   |
-| `--title-slide-fg`  | `white`   | Title slide text         |
-| `--normal-slide-bg` | `white`   | Content slide background |
-| `--normal-slide-fg` | `#1e5a96` | Content slide text       |
+Choose a built-in theme with the `theme` key in a deck's [front matter](#deck-configuration). Themes change colors only. Fonts and layout stay the same. A theme also colors code highlighting, tables, and Mermaid diagrams.
+
+| Theme              | Base  | Based on                        |
+| ------------------ | ----- | ------------------------------- |
+| `default`          | light | The original Presentomatic blue |
+| `dark`             | dark  | GitHub dark dimmed              |
+| `solarized-light`  | light | Solarized                       |
+| `solarized-dark`   | dark  | Solarized                       |
+| `nord`             | dark  | Nord                            |
+| `dracula`          | dark  | Dracula                         |
+| `gruvbox-light`    | light | Gruvbox                         |
+| `gruvbox-dark`     | dark  | Gruvbox                         |
+| `tokyo-night`      | dark  | Tokyo Night                     |
+| `rose-pine`        | dark  | Rosé Pine                       |
+| `rose-pine-dawn`   | light | Rosé Pine Dawn                  |
+| `catppuccin-mocha` | dark  | Catppuccin Mocha                |
+
+All themes except `default` meet WCAG AA contrast (4.5:1) for text and links. `default` keeps its original colors, so its code text is slightly below that.
+
+### Your own CSS
+
+Presentomatic includes every `.css` file in your presentation directory automatically, or only the files listed in `include_css_files`. To change a theme's colors, set these CSS variables on `:root`. Your values take precedence over every built-in theme:
+
+| Variable              | Default   | Role                                                |
+| --------------------- | --------- | --------------------------------------------------- |
+| `--title-slide-bg`    | `#1e5a96` | Title slide background                              |
+| `--title-slide-fg`    | `white`   | Title slide text                                    |
+| `--title-slide-link`  | `#ccf`    | Links on title slides                               |
+| `--normal-slide-bg`   | `white`   | Content slide background                            |
+| `--normal-slide-fg`   | `#1e5a96` | Content slide text                                  |
+| `--normal-slide-link` | `#0969da` | Links on content slides                             |
+| `--code-bg`           | `#333`    | Code block background                               |
+| `--code-fg`           | `#999`    | Code block text (syntax colors come from the theme) |
+| `--nav-border`        | `black`   | Border of the slide navigation buttons              |
+| `--nav-selected`      | `red`     | Border of the current slide's navigation button     |
 
 ```css
 /* custom.css */
@@ -110,6 +167,21 @@ Presentomatic includes every `.css` file in your presentation directory automati
   --title-slide-fg: #e8d5ff;
 }
 ```
+
+### Theme credits
+
+The built-in themes use colors from these projects. Each is MIT-licensed:
+
+- [Solarized](https://github.com/altercation/solarized/blob/master/LICENSE) by Ethan Schoonover
+- [Nord](https://github.com/nordtheme/nord/blob/develop/license) by Sven Greb
+- [Dracula](https://github.com/dracula/dracula-theme/blob/main/LICENSE) by Dracula Theme
+- [Gruvbox](https://github.com/morhetz/gruvbox#license) by Pavel Pertsev (MIT/X11, stated in the README)
+- [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme/blob/master/LICENSE.txt) by Enkia
+- [Rosé Pine](https://github.com/rose-pine/rose-pine-theme/blob/main/LICENSE)
+- [Catppuccin](https://github.com/catppuccin/palette/blob/main/LICENSE), including its [highlight.js theme](https://github.com/catppuccin/highlightjs/blob/main/LICENSE)
+- [GitHub Primer](https://github.com/primer/primitives/blob/main/LICENSE) by GitHub, for `dark`
+
+Syntax highlighting styles come from [highlight.js](https://github.com/highlightjs/highlight.js/blob/main/LICENSE) (BSD-3-Clause).
 
 ## Commands
 

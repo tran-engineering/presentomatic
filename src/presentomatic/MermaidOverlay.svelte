@@ -70,7 +70,7 @@
     :global(svg) {
       width: 90vw;
       height: 90vh;
-      background-color: #fff;
+      background-color: var(--normal-slide-bg);
       max-width: none;
       max-height: none;
       cursor: grab;
