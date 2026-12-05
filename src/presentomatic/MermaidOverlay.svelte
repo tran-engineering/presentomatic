@@ -13,6 +13,9 @@
     clonedSvg.removeAttribute('width');
     clonedSvg.removeAttribute('height');
     clonedSvg.removeAttribute('style');
+    // The container has no Svelte-managed children; the cloned SVG is owned by this
+    // effect (removed in its cleanup) and driven by d3-zoom, so Svelte never diffs it.
+    // eslint-disable-next-line svelte/no-dom-manipulating
     container.appendChild(clonedSvg);
 
     const svg = select(container);
@@ -52,7 +55,6 @@
 
 <svelte:window {onkeydown} {onclick} />
 
-<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
 <div class="mermaid-overlay" bind:this={container}></div>
 
 <style>

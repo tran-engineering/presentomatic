@@ -30,10 +30,18 @@ try {
   const tarballPath = path.join(stagingDir, tarball);
 
   console.log('Installing into a clean global prefix...');
-  execFileSync('npm', ['install', '-g', '--prefix', globalPrefix, tarballPath], { stdio: 'inherit' });
+  execFileSync('npm', ['install', '-g', '--prefix', globalPrefix, tarballPath], {
+    stdio: 'inherit'
+  });
 
   const bin = path.join(globalPrefix, 'bin', 'presentomatic');
-  const exampleDir = path.join(globalPrefix, 'lib', 'node_modules', 'presentomatic', 'example-presentation');
+  const exampleDir = path.join(
+    globalPrefix,
+    'lib',
+    'node_modules',
+    'presentomatic',
+    'example-presentation'
+  );
 
   console.log('Starting the dev server through the installed bin symlink...');
   child = spawn(bin, ['serve', exampleDir, '-p', String(port)], {
@@ -54,7 +62,9 @@ try {
     spawnFailure = err;
   });
   child.on('exit', (code, signal) => {
-    spawnFailure ??= new Error(`presentomatic exited before becoming ready (code=${code}, signal=${signal})`);
+    spawnFailure ??= new Error(
+      `presentomatic exited before becoming ready (code=${code}, signal=${signal})`
+    );
   });
 
   // Poll the actual HTTP endpoint instead of scraping log text for a ready
