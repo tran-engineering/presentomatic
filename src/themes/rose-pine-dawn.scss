@@ -1,0 +1,19 @@
+// Based on Rosé Pine Dawn (MIT): https://github.com/rose-pine/rose-pine-theme
+@use 'base-light';
+@import 'highlight.js/styles/rose-pine-dawn.css';
+
+:where(:root) {
+  --title-slide-bg: #286983;
+  --title-slide-fg: #faf4ed;
+  --title-slide-link: #f2e9e1;
+
+  --normal-slide-bg: #faf4ed;
+  --normal-slide-fg: #575279;
+  --normal-slide-link: #286983;
+
+  --code-bg: #f2e9e1;
+  --code-fg: #575279;
+
+  --nav-border: #9893a5;
+  --nav-selected: #b4637a;
+}

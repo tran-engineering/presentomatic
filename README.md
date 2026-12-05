@@ -145,7 +145,7 @@ All themes except `default` meet WCAG AA contrast (4.5:1) for text and links. `d
 
 ### Your own CSS
 
-Presentomatic includes every `.css` file in your presentation directory automatically, or only the files listed in `include_css_files`. To change a theme's colors, set these CSS variables on `:root`. Your values take precedence over every built-in theme:
+Presentomatic includes every `.css` file in your presentation directory automatically, or only the files listed in `include_css_files`. To change a theme's colors, set these CSS variables on `:root`. Your values take precedence over every built-in theme, including in Mermaid diagrams (except with `default`, which keeps Mermaid's own diagram colors):
 
 | Variable              | Default   | Role                                                |
 | --------------------- | --------- | --------------------------------------------------- |
@@ -261,6 +261,17 @@ Issues and pull requests are welcome.
 4. Open a pull request against `main`.
 
 Releases are automated with [semantic-release](https://semantic-release.gitbook.io), so please write [Conventional Commit](https://www.conventionalcommits.org) messages (`feat: ...`, `fix: ...`, `docs: ...`). The version and `CHANGELOG.md` are updated automatically.
+
+### Adding a theme
+
+Each built-in theme is one file in `src/themes/`, and the file name is the theme name. Presentomatic finds theme files automatically, so there is no list to update. Files starting with `_` are shared partials, not themes.
+
+1. Copy an existing theme with the same base, for example `src/themes/nord.scss` for a dark theme or `src/themes/solarized-light.scss` for a light one, to `src/themes/<your-theme>.scss` (lowercase, words separated by `-`).
+2. Keep `@use 'base-dark';` or switch to `@use 'base-light';`. This selects the light or dark styling for tables, blockquotes, and Mermaid diagrams.
+3. Pick a code-highlighting style from [highlight.js](https://highlightjs.org/demo) and import it, for example `@import 'highlight.js/styles/base16/<style>.css';`. Use `@import` for `.css` files and `@use` for `.scss` files.
+4. Set all ten color variables from [Your own CSS](#your-own-css) in the `:where(:root)` block, as 6-digit hex colors. Text and links must reach WCAG AA contrast (4.5:1) against their background.
+5. Add a row to the [Themes](#themes) table, and a line under [Theme credits](#theme-credits) if the colors come from another project. Note the source and license in a comment at the top of the theme file.
+6. Run `npm test`. It checks every theme file and names anything that is missing. Then look at your theme with `npm start` and `theme: <your-theme>` in a deck's front matter.
 
 ## License
 

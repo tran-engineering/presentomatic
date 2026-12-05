@@ -1,0 +1,19 @@
+// Based on Dracula by Dracula Theme (MIT): https://github.com/dracula/dracula-theme
+@use 'base-dark';
+@import 'highlight.js/styles/base16/dracula.css';
+
+:where(:root) {
+  --title-slide-bg: #44475a;
+  --title-slide-fg: #f8f8f2;
+  --title-slide-link: #8be9fd;
+
+  --normal-slide-bg: #282a36;
+  --normal-slide-fg: #f8f8f2;
+  --normal-slide-link: #bd93f9;
+
+  --code-bg: #21222c;
+  --code-fg: #f8f8f2;
+
+  --nav-border: #6272a4;
+  --nav-selected: #ff79c6;
+}

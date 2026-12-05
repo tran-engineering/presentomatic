@@ -1,0 +1,19 @@
+// Based on Solarized by Ethan Schoonover (MIT): https://github.com/altercation/solarized
+@use 'base-dark';
+@import 'highlight.js/styles/base16/solarized-dark.css';
+
+:where(:root) {
+  --title-slide-bg: #073642;
+  --title-slide-fg: #fdf6e3;
+  --title-slide-link: #93a1a1;
+
+  --normal-slide-bg: #002b36;
+  --normal-slide-fg: #93a1a1;
+  --normal-slide-link: #2aa198;
+
+  --code-bg: #073642;
+  --code-fg: #93a1a1;
+
+  --nav-border: #586e75;
+  --nav-selected: #dc322f;
+}

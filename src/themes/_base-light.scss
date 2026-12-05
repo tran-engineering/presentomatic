@@ -1,0 +1,8 @@
+// Base for light themes: GitHub's light Markdown styles (tables, blockquotes,
+// inline code, ...) and the light flag Mermaid reads for its `darkMode`.
+// Every theme file must `@use` either this partial or `base-dark`.
+@import 'github-markdown-css/github-markdown-light.css';
+
+:where(:root) {
+  --pm-base: light;
+}

@@ -1,0 +1,19 @@
+// Based on Tokyo Night by Enkia (MIT): https://github.com/tokyo-night/tokyo-night-vscode-theme
+@use 'base-dark';
+@import 'highlight.js/styles/tokyo-night-dark.css';
+
+:where(:root) {
+  --title-slide-bg: #24283b;
+  --title-slide-fg: #c0caf5;
+  --title-slide-link: #7dcfff;
+
+  --normal-slide-bg: #1a1b26;
+  --normal-slide-fg: #c0caf5;
+  --normal-slide-link: #7aa2f7;
+
+  --code-bg: #16161e;
+  --code-fg: #a9b1d6;
+
+  --nav-border: #414868;
+  --nav-selected: #f7768e;
+}

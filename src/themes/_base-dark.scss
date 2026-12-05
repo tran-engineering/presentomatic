@@ -1,0 +1,8 @@
+// Base for dark themes: GitHub's dark Markdown styles (tables, blockquotes,
+// inline code, ...) and the dark flag Mermaid reads for its `darkMode`.
+// Every theme file must `@use` either this partial or `base-light`.
+@import 'github-markdown-css/github-markdown-dark.css';
+
+:where(:root) {
+  --pm-base: dark;
+}

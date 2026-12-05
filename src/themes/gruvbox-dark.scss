@@ -1,0 +1,19 @@
+// Based on Gruvbox by Pavel Pertsev (MIT/X11): https://github.com/morhetz/gruvbox
+@use 'base-dark';
+@import 'highlight.js/styles/base16/gruvbox-dark-medium.css';
+
+:where(:root) {
+  --title-slide-bg: #3c3836;
+  --title-slide-fg: #fbf1c7;
+  --title-slide-link: #fabd2f;
+
+  --normal-slide-bg: #282828;
+  --normal-slide-fg: #ebdbb2;
+  --normal-slide-link: #83a598;
+
+  --code-bg: #32302f;
+  --code-fg: #ebdbb2;
+
+  --nav-border: #665c54;
+  --nav-selected: #fb4934;
+}

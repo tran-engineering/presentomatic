@@ -1,0 +1,19 @@
+// The `default` theme's colors. Also loaded statically by Presentomatic.svelte as
+// the fallback before any theme is applied. `:where(:root)` has zero specificity,
+// so a presentation's own `:root { --var: ... }` CSS always wins, and the theme
+// injected at runtime (same specificity, later in the document) replaces these.
+:where(:root) {
+  --title-slide-bg: #1e5a96;
+  --title-slide-fg: white;
+  --title-slide-link: #ccf;
+
+  --normal-slide-bg: white;
+  --normal-slide-fg: #1e5a96;
+  --normal-slide-link: #0969da;
+
+  --code-bg: #333;
+  --code-fg: #999;
+
+  --nav-border: black;
+  --nav-selected: red;
+}

@@ -1,12 +1,17 @@
 <script lang="ts">
-  import './styles/colors.scss';
-  import './styles/presentomatic.scss';
+  import './themes/_default-colors.scss';
+  import './themes/_layout.scss';
   import { onDestroy, onMount } from 'svelte';
 
   import { MarkdownParser } from './util/MarkdownParser';
   import { parseFrontMatter, resolveCssFiles } from './util/frontMatter.js';
   import { applyTheme } from './themes/applyTheme';
-  import { mermaidThemeConfig, type MermaidThemeConfig } from './themes/palettes';
+  import { THEME_NAMES } from './themes/index';
+  import {
+    computedThemeVariables,
+    mermaidThemeConfig,
+    type MermaidThemeConfig
+  } from './themes/variables';
   import { addStylesheets } from './util/stylesheets';
   import Slide from './presentomatic/Slide.svelte';
   import { type Slide as SlideType } from './util/MarkdownParser';
@@ -48,7 +53,7 @@
   onMount(async () => {
     try {
       const md = await (await fetch(file)).text();
-      const { config, body, errors, warnings, notices } = parseFrontMatter(md);
+      const { config, body, errors, warnings, notices } = parseFrontMatter(md, THEME_NAMES);
       const css = resolveCssFiles(config.include_css_files, CSS_FILES);
       for (const warning of [...warnings, ...notices, ...css.warnings]) {
         console.warn(`${file}: ${warning}`);
@@ -65,12 +70,13 @@
 
       // Wait for the theme's and the deck's styles so no slide is ever shown (or exported
       // to PDF) unstyled.
-      const [palette, parsedSlides] = await Promise.all([
+      const [, parsedSlides] = await Promise.all([
         applyTheme(config.theme),
         MarkdownParser.mdToSlides(body),
         stylesheets.loaded
       ]);
-      mermaidTheme = mermaidThemeConfig(palette);
+      // After the theme and the deck's CSS are applied, so user overrides reach diagrams.
+      mermaidTheme = mermaidThemeConfig(computedThemeVariables());
       slides = parsedSlides;
       root.dataset.slideCount = String(slides.length);
       currentSlide = slides[0];

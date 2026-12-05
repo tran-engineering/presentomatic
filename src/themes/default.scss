@@ -1,0 +1,9 @@
+// The original Presentomatic look.
+@use 'base-light';
+@use 'default-colors';
+@use 'highlight.js/scss/github-dark';
+
+:where(:root) {
+  // Keep Mermaid's own per-diagram themes (the original look).
+  --pm-mermaid: native;
+}

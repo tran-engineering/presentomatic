@@ -1,0 +1,20 @@
+// Based on Catppuccin Mocha (MIT): https://github.com/catppuccin/palette
+// Code style from catppuccin/highlightjs (MIT).
+@use 'base-dark';
+@import '@catppuccin/highlightjs/css/catppuccin-mocha.css';
+
+:where(:root) {
+  --title-slide-bg: #313244;
+  --title-slide-fg: #cdd6f4;
+  --title-slide-link: #89b4fa;
+
+  --normal-slide-bg: #1e1e2e;
+  --normal-slide-fg: #cdd6f4;
+  --normal-slide-link: #89b4fa;
+
+  --code-bg: #181825;
+  --code-fg: #cdd6f4;
+
+  --nav-border: #45475a;
+  --nav-selected: #f38ba8;
+}

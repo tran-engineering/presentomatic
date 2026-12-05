@@ -1,0 +1,19 @@
+// Based on Nord by Sven Greb (MIT): https://github.com/nordtheme/nord
+@use 'base-dark';
+@import 'highlight.js/styles/nord.css';
+
+:where(:root) {
+  --title-slide-bg: #3b4252;
+  --title-slide-fg: #eceff4;
+  --title-slide-link: #88c0d0;
+
+  --normal-slide-bg: #2e3440;
+  --normal-slide-fg: #d8dee9;
+  --normal-slide-link: #88c0d0;
+
+  --code-bg: #3b4252;
+  --code-fg: #d8dee9;
+
+  --nav-border: #4c566a;
+  --nav-selected: #bf616a;
+}

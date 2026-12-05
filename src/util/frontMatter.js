@@ -1,28 +1,12 @@
 // @ts-check
 // Per-deck configuration from a YAML front-matter block at the top of a
-// Markdown file. Plain JS (with JSDoc types) so it can be imported both by the
-// Svelte app and by the Node CLI (`presentomatic.js`), which has no build step.
-// Must not import anything browser-only.
+// Markdown file. Plain JS (with JSDoc types) with no browser- or Vite-only imports,
+// so it stays usable outside the app (for example from Node). The list of built-in
+// themes is passed in by the caller (see `src/themes/index.ts`).
 import { load, YAMLException } from 'js-yaml';
 
 /** Front-matter keys Presentomatic understands. */
 export const SUPPORTED_KEYS = Object.freeze(['theme', 'animations', 'include_css_files']);
-
-/** Names of the built-in themes. Must match the keys of `src/themes/palettes.ts`. */
-export const THEME_NAMES = Object.freeze([
-  'default',
-  'dark',
-  'solarized-light',
-  'solarized-dark',
-  'nord',
-  'dracula',
-  'gruvbox-light',
-  'gruvbox-dark',
-  'tokyo-night',
-  'rose-pine',
-  'rose-pine-dawn',
-  'catppuccin-mocha'
-]);
 
 /**
  * @typedef {object} PresentationConfig
@@ -62,9 +46,11 @@ const HAS_SUPPORTED_KEY = new RegExp(`^(?:${SUPPORTED_KEYS.join('|')})[ \\t]*:`,
  * decks that start with a `---` slide separator keep working.
  *
  * @param {string} markdown
+ * @param {readonly string[]} themeNames Built-in theme names `theme` may use, in the
+ *   order they are listed in the unknown-theme notice.
  * @returns {FrontMatterResult}
  */
-export function parseFrontMatter(markdown) {
+export function parseFrontMatter(markdown, themeNames) {
   /** @type {PresentationConfig} */
   const config = { ...DEFAULT_CONFIG };
   /** @type {string[]} */
@@ -121,9 +107,9 @@ export function parseFrontMatter(markdown) {
   if (theme != null) {
     if (typeof theme !== 'string') {
       errors.push('"theme" must be a theme name, for example: theme: nord');
-    } else if (!THEME_NAMES.includes(theme)) {
+    } else if (!themeNames.includes(theme)) {
       notices.push(
-        `Unknown theme "${theme}", using "default". Available themes: ${THEME_NAMES.join(', ')}.`
+        `Unknown theme "${theme}", using "default". Available themes: ${themeNames.join(', ')}.`
       );
     } else {
       config.theme = theme;

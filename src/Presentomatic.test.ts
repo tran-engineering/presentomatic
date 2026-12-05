@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/svelte';
 import Presentomatic from './Presentomatic.svelte';
-import { THEME_NAMES } from './util/frontMatter.js';
+import { THEME_NAMES } from './themes/index';
 
 // Lets a test hold applyTheme() open (or make it fail) to check how slides wait for the theme.
 const themeGate = vi.hoisted(() => ({

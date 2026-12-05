@@ -1,7 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, waitFor, fireEvent } from '@testing-library/svelte';
 import Slide from './Slide.svelte';
-import { PALETTES, mermaidThemeConfig } from '../themes/palettes';
+import { mermaidThemeConfig, type ReadThemeVariable } from '../themes/variables';
+
+// Theme variables as a theme file would set them. jsdom can't compute CSS custom
+// properties from stylesheets, so tests pass a reader instead of getComputedStyle.
+const readVars =
+  (vars: Record<string, string>): ReadThemeVariable =>
+  (name) =>
+    vars[name] ?? '';
+const nordVars = readVars({
+  'pm-base': 'dark',
+  'normal-slide-bg': '#2e3440',
+  'normal-slide-fg': '#d8dee9',
+  'normal-slide-link': '#88c0d0',
+  'title-slide-bg': '#3b4252',
+  'code-bg': '#3b4252'
+});
 
 const mermaid = vi.hoisted(() => ({
   initialize: vi.fn(),
@@ -36,7 +51,7 @@ describe('Slide Mermaid theme', () => {
   });
 
   it("draws diagrams in the theme's colors", async () => {
-    const config = mermaidThemeConfig(PALETTES.nord);
+    const config = mermaidThemeConfig(nordVars);
     renderSlide(config);
     await waitFor(() => expect(mermaid.run).toHaveBeenCalled());
     expect(mermaid.initialize).toHaveBeenCalledWith({ startOnLoad: false, ...config });
@@ -46,7 +61,7 @@ describe('Slide Mermaid theme', () => {
   });
 
   it("keeps Mermaid's own defaults for the default theme", async () => {
-    renderSlide(mermaidThemeConfig(PALETTES.default));
+    renderSlide(mermaidThemeConfig(readVars({ 'pm-base': 'light', 'pm-mermaid': 'native' })));
     await waitFor(() => expect(mermaid.run).toHaveBeenCalled());
     expect(mermaid.initialize).not.toHaveBeenCalled();
   });

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG, parseFrontMatter, THEME_NAMES } from './frontMatter.js';
+import { DEFAULT_CONFIG, parseFrontMatter as parseWithThemes } from './frontMatter.js';
+import { THEME_NAMES } from '../themes/index';
+
+const parseFrontMatter = (markdown: string) => parseWithThemes(markdown, THEME_NAMES);
 
 describe('parseFrontMatter', () => {
   describe('detection', () => {

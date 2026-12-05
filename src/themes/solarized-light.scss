@@ -1,0 +1,20 @@
+// Based on Solarized by Ethan Schoonover (MIT): https://github.com/altercation/solarized
+@use 'base-light';
+@import 'highlight.js/styles/base16/solarized-light.css';
+
+:where(:root) {
+  --title-slide-bg: #073642;
+  --title-slide-fg: #fdf6e3;
+  --title-slide-link: #93a1a1;
+
+  --normal-slide-bg: #fdf6e3;
+  --normal-slide-fg: #586e75;
+  // Solarized blue (#268bd2) darkened: no Solarized accent reaches 4.5:1 on base3.
+  --normal-slide-link: #1f6fa9;
+
+  --code-bg: #eee8d5;
+  --code-fg: #073642;
+
+  --nav-border: #93a1a1;
+  --nav-selected: #dc322f;
+}

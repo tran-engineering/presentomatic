@@ -1,0 +1,19 @@
+// Based on GitHub "dark dimmed" from GitHub Primer (MIT): https://github.com/primer/primitives
+@use 'base-dark';
+@import 'highlight.js/styles/github-dark-dimmed.css';
+
+:where(:root) {
+  --title-slide-bg: #143d79;
+  --title-slide-fg: #cdd9e5;
+  --title-slide-link: #96d0ff;
+
+  --normal-slide-bg: #22272e;
+  --normal-slide-fg: #adbac7;
+  --normal-slide-link: #539bf5;
+
+  --code-bg: #2d333b;
+  --code-fg: #adbac7;
+
+  --nav-border: #444c56;
+  --nav-selected: #e5534b;
+}
