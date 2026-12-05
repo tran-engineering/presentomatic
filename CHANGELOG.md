@@ -1,3 +1,9 @@
+## [2.30.1](https://github.com/tran-engineering/presentomatic/compare/v2.30.0...v2.30.1) (2026-12-05)
+
+### Bug Fixes
+
+* no page scrollbar after a slide with a Mermaid flowchart ([2b7cfe6](https://github.com/tran-engineering/presentomatic/commit/2b7cfe698d64e8784003bebd72e95af43080838c))
+
 # [2.30.0](https://github.com/tran-engineering/presentomatic/compare/v2.29.0...v2.30.0) (2026-12-05)
 
 ### Features
