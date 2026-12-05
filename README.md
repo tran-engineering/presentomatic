@@ -120,6 +120,8 @@ include_css_files: [brand.css]
 
 The current slide number is kept in the URL hash (for example `#3`), so you can bookmark or share a link to a specific slide.
 
+A thin progress bar along the bottom edge shows how far through the deck you are. It is not shown with `?no-animations`, so it never appears in PDF exports. To hide it, add `.progress-bar { display: none; }` to your own CSS.
+
 ## Custom styling
 
 ### Themes
@@ -147,18 +149,19 @@ All themes except `default` meet WCAG AA contrast (4.5:1) for text and links. `d
 
 Presentomatic includes every `.css` file in your presentation directory automatically, or only the files listed in `include_css_files`. To change a theme's colors, set these CSS variables on `:root`. Your values take precedence over every built-in theme, including in Mermaid diagrams (except with `default`, which keeps Mermaid's own diagram colors):
 
-| Variable              | Default   | Role                                                |
-| --------------------- | --------- | --------------------------------------------------- |
-| `--title-slide-bg`    | `#1e5a96` | Title slide background                              |
-| `--title-slide-fg`    | `white`   | Title slide text                                    |
-| `--title-slide-link`  | `#ccf`    | Links on title slides                               |
-| `--normal-slide-bg`   | `white`   | Content slide background                            |
-| `--normal-slide-fg`   | `#1e5a96` | Content slide text                                  |
-| `--normal-slide-link` | `#0969da` | Links on content slides                             |
-| `--code-bg`           | `#333`    | Code block background                               |
-| `--code-fg`           | `#999`    | Code block text (syntax colors come from the theme) |
-| `--nav-border`        | `black`   | Border of the slide navigation buttons              |
-| `--nav-selected`      | `red`     | Border of the current slide's navigation button     |
+| Variable              | Default          | Role                                                |
+| --------------------- | ---------------- | --------------------------------------------------- |
+| `--title-slide-bg`    | `#1e5a96`        | Title slide background                              |
+| `--title-slide-fg`    | `white`          | Title slide text                                    |
+| `--title-slide-link`  | `#ccf`           | Links on title slides                               |
+| `--normal-slide-bg`   | `white`          | Content slide background                            |
+| `--normal-slide-fg`   | `#1e5a96`        | Content slide text                                  |
+| `--normal-slide-link` | `#0969da`        | Links on content slides                             |
+| `--code-bg`           | `#333`           | Code block background                               |
+| `--code-fg`           | `#999`           | Code block text (syntax colors come from the theme) |
+| `--nav-border`        | `black`          | Border of the slide navigation buttons              |
+| `--nav-selected`      | `red`            | Border of the current slide's navigation button     |
+| `--progress-bar`      | `--nav-selected` | Progress bar along the bottom edge                  |
 
 ```css
 /* custom.css */

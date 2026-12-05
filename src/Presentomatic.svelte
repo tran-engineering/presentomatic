@@ -18,6 +18,7 @@
   import Navigation from './presentomatic/Navigation.svelte';
   import Laserpointer from './presentomatic/Laserpointer.svelte';
   import ConfigNotice from './presentomatic/ConfigNotice.svelte';
+  import ProgressBar from './presentomatic/ProgressBar.svelte';
   import favicon from './assets/favicon.ico';
 
   const searchParams = new URLSearchParams(window.location.search);
@@ -152,6 +153,7 @@
   {:else if currentSlide}
     {#if !urlDisablesAnimations}
       <ConfigNotice title={`Front matter in ${file}`} messages={configNotices} />
+      <ProgressBar current={getSlideNum(currentSlide)} total={slides.length} {disableAnimations} />
     {/if}
     <Slide
       slide={currentSlide}

@@ -361,6 +361,74 @@ describe('Presentomatic', () => {
     });
   });
 
+  describe('progress bar', () => {
+    // mockMarkdown has 3 slides.
+    async function progressWidth() {
+      const bar = await screen.findByRole('progressbar');
+      return bar.querySelector<HTMLElement>('.progress-bar-fill')?.style.width;
+    }
+
+    function expectWidth(width: number) {
+      return waitFor(async () => expect(parseFloat((await progressWidth())!)).toBeCloseTo(width));
+    }
+
+    it('shows the first slide of the deck', async () => {
+      render(Presentomatic);
+      await screen.findByText('First slide content');
+      await expectWidth(100 / 3);
+      expect(screen.getByRole('progressbar')).toHaveAccessibleName('Slide 1 of 3');
+    });
+
+    it('follows the slide requested in the URL hash', async () => {
+      setLocation('', '#2');
+      render(Presentomatic);
+      await screen.findByText('Second slide content');
+      await expectWidth(200 / 3);
+    });
+
+    it('advances when moving to the next slide', async () => {
+      render(Presentomatic);
+      await screen.findByText('First slide content');
+      // Slide 1 has no list items to reveal, so ArrowRight changes slides.
+      await fireEvent.keyDown(window, { code: 'ArrowRight' });
+      await screen.findByText('Second slide content');
+      await expectWidth(200 / 3);
+    });
+
+    it('is full after jumping to the end', async () => {
+      render(Presentomatic);
+      await screen.findByText('First slide content');
+      await fireEvent.keyDown(window, { code: 'End' });
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      await screen.findByText('Third slide content');
+      await expectWidth(100);
+    });
+
+    it('is not shown with ?no-animations, so it never appears in a PDF export', async () => {
+      setLocation('?no-animations');
+      render(Presentomatic);
+      await screen.findByText('First slide content');
+      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    });
+
+    it('is shown, without animating, when the front matter sets animations: false', async () => {
+      markdownToServe = `---\nanimations: false\n---\n${mockMarkdown}`;
+      render(Presentomatic);
+      await screen.findByText('First slide content');
+      expect(await screen.findByRole('progressbar')).toHaveAttribute(
+        'data-disable-animations',
+        'true'
+      );
+    });
+
+    it('is not shown with the error panel for invalid front matter', async () => {
+      markdownToServe = `---\nanimations: "maybe"\n---\n${mockMarkdown}`;
+      render(Presentomatic);
+      await screen.findByRole('alert');
+      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    });
+  });
+
   describe('readiness for PDF export', () => {
     it('reports the slide count and the rendered slide', async () => {
       render(Presentomatic);
