@@ -1,3 +1,9 @@
+# [2.28.0](https://github.com/tran-engineering/presentomatic/compare/v2.27.1...v2.28.0) (2026-12-05)
+
+### Features
+
+* show a notice for unknown front-matter theme or missing CSS file ([8c9e5e5](https://github.com/tran-engineering/presentomatic/commit/8c9e5e52c465b6f862c033ebca447a4320150a8e))
+
 ## [2.27.1](https://github.com/tran-engineering/presentomatic/compare/v2.27.0...v2.27.1) (2026-12-04)
 
 ### Bug Fixes
