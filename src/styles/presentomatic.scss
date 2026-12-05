@@ -24,6 +24,48 @@ main {
   }
 }
 
+// Non-blocking front-matter notice: top right, clear of the bottom navigation.
+// Below the Mermaid overlay (z-index 1000) and above the slides.
+.config-notice {
+  position: fixed;
+  top: 1em;
+  right: 1em;
+  z-index: 100;
+  max-width: min(32em, 40vw);
+  padding: 0.75em 1em;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--normal-slide-fg);
+  background-color: var(--normal-slide-bg);
+  border: 1px solid var(--nav-selected);
+  border-left-width: 0.4em;
+  border-radius: 0.4em;
+  box-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+
+  .config-notice-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1em;
+  }
+
+  button {
+    font-size: 1.4em;
+    line-height: 1;
+    padding: 0 0.2em;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  ul {
+    margin: 0.5em 0 0;
+    list-style-type: disc;
+    padding-left: 1.2em;
+  }
+}
+
 div.slide {
   display: flex;
   gap: 0;

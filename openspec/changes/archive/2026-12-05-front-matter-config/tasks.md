@@ -43,6 +43,6 @@
 
 ## 8. Integration checks
 
-- [ ] 8.1 Run `npm test`, `npm run lint`, and `npm run format:check`. Verify all pass.
+- [x] 8.1 Run `npm test`, `npm run lint`, and `npm run format:check`. Verify all pass.
 - [x] 8.2 Run `npm run test:install`. Verify the globally installed CLI still serves (catches the new runtime dependency failing to resolve in a real install).
 - [x] 8.3 Run `npm run build` and open the built output. Verify an existing example deck without front matter renders exactly as before (default theme, animations, all CSS).

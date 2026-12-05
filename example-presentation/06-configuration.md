@@ -30,7 +30,7 @@ The block is never shown as a slide, and it only affects the file it is in.
 | `animations`        | `true`            | `false` turns off slide and list animations |
 | `include_css_files` | every `.css` file | Load only these CSS files, in this order    |
 
-Mistakes show an error page or a console warning, so typos are easy to spot.
+Mistakes show an error page, or a notice for an unknown theme or a missing CSS file, so typos are easy to spot.
 
 ---
 

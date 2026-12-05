@@ -11,6 +11,7 @@ describe('parseFrontMatter', () => {
       expect(result.config).toEqual(DEFAULT_CONFIG);
       expect(result.errors).toEqual([]);
       expect(result.warnings).toEqual([]);
+      expect(result.notices).toEqual([]);
     });
 
     it('leaves a leading --- block without supported keys alone', () => {
@@ -187,14 +188,30 @@ describe('parseFrontMatter', () => {
       expect(result.config.theme).toBe('dark');
       expect(result.warnings).toHaveLength(1);
       expect(result.warnings[0]).toContain('"transition"');
+      expect(result.notices).toEqual([]);
     });
+  });
 
-    it('falls back to the default theme for an unknown theme name', () => {
+  describe('notices', () => {
+    it('reports an unknown theme name as a notice listing every built-in theme', () => {
       const result = parseFrontMatter('---\ntheme: neon\n---\n# Hi');
       expect(result.errors).toEqual([]);
       expect(result.config.theme).toBe('default');
-      expect(result.warnings).toHaveLength(1);
-      expect(result.warnings[0]).toContain('"neon"');
+      expect(result.warnings).toEqual([]);
+      expect(result.notices).toHaveLength(1);
+      expect(result.notices[0]).toContain('"neon"');
+      for (const name of THEME_NAMES) {
+        expect(result.notices[0]).toContain(name);
+      }
+    });
+
+    it('has no notices for valid front matter', () => {
+      const result = parseFrontMatter(
+        '---\ntheme: nord\nanimations: false\ninclude_css_files: [a.css]\n---\n# Hi'
+      );
+      expect(result.errors).toEqual([]);
+      expect(result.warnings).toEqual([]);
+      expect(result.notices).toEqual([]);
     });
   });
 });

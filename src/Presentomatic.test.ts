@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/svelte';
 import Presentomatic from './Presentomatic.svelte';
+import { THEME_NAMES } from './util/frontMatter.js';
 
 // Lets a test hold applyTheme() open (or make it fail) to check how slides wait for the theme.
 const themeGate = vi.hoisted(() => ({
@@ -276,6 +277,86 @@ describe('Presentomatic', () => {
         await screen.findByText('First slide content');
         expect(document.documentElement.dataset.theme).toBe('default');
         expect(warn).toHaveBeenCalledWith(expect.stringContaining('Unknown theme "neon"'));
+      });
+    });
+
+    describe('configuration notice', () => {
+      // vitest.config.ts defines CSS_FILES as ['a.css', 'b.css', 'c.css'].
+      beforeEach(() => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+      });
+
+      async function renderDeck(frontMatter: string) {
+        markdownToServe = withFrontMatter(frontMatter);
+        const result = render(Presentomatic);
+        await screen.findByText('First slide content');
+        return result;
+      }
+
+      it('shows an unknown theme with the list of available themes, alongside the slides', async () => {
+        await renderDeck('theme: neon');
+        const notice = screen.getByRole('status');
+        expect(notice).toHaveTextContent('Front matter in test.md');
+        expect(notice).toHaveTextContent('Unknown theme "neon"');
+        for (const name of THEME_NAMES) {
+          expect(notice).toHaveTextContent(name);
+        }
+        expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('Unknown theme "neon"'));
+      });
+
+      it('shows a missing CSS file and still loads the others', async () => {
+        await renderDeck('include_css_files: [b.css, missing.css]');
+        expect(stylesheetHrefs()).toEqual(['b.css']);
+        expect(screen.getByRole('status')).toHaveTextContent('"missing.css"');
+      });
+
+      it('shows several problems in a single notice, one line each', async () => {
+        await renderDeck('theme: neon\ninclude_css_files: [missing.css]');
+        const notices = screen.getAllByRole('status');
+        expect(notices).toHaveLength(1);
+        const items = notices[0].querySelectorAll('li');
+        expect(items).toHaveLength(2);
+        expect(items[0]).toHaveTextContent('"neon"');
+        expect(items[1]).toHaveTextContent('"missing.css"');
+      });
+
+      it('can be dismissed, leaving the slide shown', async () => {
+        await renderDeck('theme: neon');
+        await fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+        expect(screen.getByText('First slide content')).toBeInTheDocument();
+      });
+
+      it('does not block keyboard navigation', async () => {
+        await renderDeck('theme: neon');
+        expect(screen.getByRole('status')).toBeInTheDocument();
+        await fireEvent.keyDown(window, { code: 'ArrowRight' });
+        expect(await screen.findByText('Second slide content')).toBeInTheDocument();
+        expect(screen.getByRole('status')).toBeInTheDocument();
+      });
+
+      it('is not shown for a valid deck', async () => {
+        await renderDeck('theme: nord\ninclude_css_files: [a.css]');
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      });
+
+      it('is not shown for unknown keys, which are only logged', async () => {
+        await renderDeck('theme: nord\ntransition: fade');
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+        expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('"transition"'));
+      });
+
+      it('is not shown with ?no-animations, so it never appears in a PDF export', async () => {
+        setLocation('?no-animations');
+        await renderDeck('theme: neon');
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      });
+
+      it('is not shown with the error panel for invalid front matter', async () => {
+        markdownToServe = withFrontMatter('theme: neon\nanimations: "maybe"');
+        render(Presentomatic);
+        await screen.findByRole('alert');
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
       });
     });
   });

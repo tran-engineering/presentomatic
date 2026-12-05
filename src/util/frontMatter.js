@@ -38,7 +38,9 @@ export const THEME_NAMES = Object.freeze([
  * @property {string} body The Markdown with the front-matter block removed.
  * @property {boolean} hasFrontMatter Whether a front-matter block was found.
  * @property {string[]} errors Problems that prevent rendering the deck.
- * @property {string[]} warnings Problems that are ignored (logged to the console).
+ * @property {string[]} warnings Problems that are ignored (logged to the console only).
+ * @property {string[]} notices Problems that are ignored but that the author should
+ *   see: logged to the console and shown on screen over the slides.
  */
 
 /** @type {Readonly<PresentationConfig>} */
@@ -69,13 +71,15 @@ export function parseFrontMatter(markdown) {
   const errors = [];
   /** @type {string[]} */
   const warnings = [];
+  /** @type {string[]} */
+  const notices = [];
 
   const match = BLOCK.exec(markdown);
   if (!match || !HAS_SUPPORTED_KEY.test(match[1])) {
-    return { config, body: markdown, hasFrontMatter: false, errors, warnings };
+    return { config, body: markdown, hasFrontMatter: false, errors, warnings, notices };
   }
   const body = markdown.slice(match[0].length);
-  const result = { config, body, hasFrontMatter: true, errors, warnings };
+  const result = { config, body, hasFrontMatter: true, errors, warnings, notices };
 
   /** @type {unknown} */
   let data;
@@ -118,8 +122,8 @@ export function parseFrontMatter(markdown) {
     if (typeof theme !== 'string') {
       errors.push('"theme" must be a theme name, for example: theme: nord');
     } else if (!THEME_NAMES.includes(theme)) {
-      warnings.push(
-        `Unknown theme "${theme}", using "default". Built-in themes: ${THEME_NAMES.join(', ')}.`
+      notices.push(
+        `Unknown theme "${theme}", using "default". Available themes: ${THEME_NAMES.join(', ')}.`
       );
     } else {
       config.theme = theme;

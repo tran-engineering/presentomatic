@@ -12,6 +12,7 @@
   import { type Slide as SlideType } from './util/MarkdownParser';
   import Navigation from './presentomatic/Navigation.svelte';
   import Laserpointer from './presentomatic/Laserpointer.svelte';
+  import ConfigNotice from './presentomatic/ConfigNotice.svelte';
   import favicon from './assets/favicon.ico';
 
   const searchParams = new URLSearchParams(window.location.search);
@@ -28,6 +29,9 @@
   let cssLinks: HTMLLinkElement[] = [];
   let errorTitle = '';
   let errorMessages: string[] = [];
+  // Front-matter problems the deck recovers from, shown over the slides. Not shown with
+  // `?no-animations`, which the pdf command uses, so they never end up in an export.
+  let configNotices: string[] = [];
   let mermaidTheme: MermaidThemeConfig | null = null;
 
   // Signals to `presentomatic pdf` (and other automation) when the current slide is fully
@@ -44,15 +48,16 @@
   onMount(async () => {
     try {
       const md = await (await fetch(file)).text();
-      const { config, body, errors, warnings } = parseFrontMatter(md);
+      const { config, body, errors, warnings, notices } = parseFrontMatter(md);
       const css = resolveCssFiles(config.include_css_files, CSS_FILES);
-      for (const warning of [...warnings, ...css.warnings]) {
+      for (const warning of [...warnings, ...notices, ...css.warnings]) {
         console.warn(`${file}: ${warning}`);
       }
       if (errors.length > 0) {
         showError(`Invalid front matter in ${file}`, errors);
         return;
       }
+      configNotices = [...notices, ...css.warnings];
 
       disableAnimations = urlDisablesAnimations || !config.animations;
       const stylesheets = addStylesheets(css.files);
@@ -139,6 +144,9 @@
       </ul>
     </div>
   {:else if currentSlide}
+    {#if !urlDisablesAnimations}
+      <ConfigNotice title={`Front matter in ${file}`} messages={configNotices} />
+    {/if}
     <Slide
       slide={currentSlide}
       {disableAnimations}

@@ -23,9 +23,11 @@ Presentation-wide settings can only be set outside the Markdown today. Animation
 ## Capabilities
 
 ### New Capabilities
+
 - `presentation-config`: per-deck configuration declared in a Markdown file's front matter. It covers how the block is detected and parsed, the supported keys (`theme`, `animations`, `include_css_files`) and their defaults, the built-in colors-only themes and their overridable CSS variables, precedence over URL parameters, and error handling for invalid configuration.
 
 ### Modified Capabilities
+
 <!-- None: openspec/specs/ has no existing capabilities. -->
 
 ## Impact

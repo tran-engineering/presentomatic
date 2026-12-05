@@ -15,12 +15,14 @@ See proposal.md for motivation and specs/presentation-config/spec.md for the req
 ## Goals / Non-Goals
 
 **Goals:**
+
 - One front-matter implementation shared by the browser app and the `pdf` command.
 - Zero behavior change for decks without front matter.
 - Built-in, colors-only themes that user CSS can still override with the documented `:root { --var: ... }` pattern.
 - A deck downloads only its own theme's code and Markdown styles.
 
 **Non-Goals:**
+
 - Per-slide configuration in front matter. Per-slide options stay in the existing `<!-- {...} -->` comments.
 - A directory-wide config file, or CLI flags for these settings.
 - User-defined named themes. Custom looks remain plain CSS files.
@@ -31,44 +33,50 @@ See proposal.md for motivation and specs/presentation-config/spec.md for the req
 ## Decisions
 
 ### 1. A shared plain-JS module `src/util/frontMatter.js`
+
 It exports a function that takes raw Markdown and returns `{ config, body, errors, warnings }`. `config` holds the resolved values with defaults applied, and `body` is the Markdown with the block removed. Detection follows the spec's rule: first line `---`, a closing `---`, and at least one line starting with a supported key and `:`. The module also exports the defaults and the list of built-in theme names.
 
-- *Why JS, not TS*: `presentomatic.js` runs in plain Node with no build step, and it must import the same detection logic for `pdf` page counting. Types come from JSDoc, which `checkJs` already verifies.
-- *Alternative*: duplicate a small regex in `presentomatic.js`. Rejected, because the two copies could drift and make the PDF page count disagree with the rendered slides.
-- *Alternative*: count pages in the browser via Puppeteer. Rejected as a larger change to the `pdf` flow for no extra benefit.
+- _Why JS, not TS_: `presentomatic.js` runs in plain Node with no build step, and it must import the same detection logic for `pdf` page counting. Types come from JSDoc, which `checkJs` already verifies.
+- _Alternative_: duplicate a small regex in `presentomatic.js`. Rejected, because the two copies could drift and make the PDF page count disagree with the rendered slides.
+- _Alternative_: count pages in the browser via Puppeteer. Rejected as a larger change to the `pdf` flow for no extra benefit.
 
 ### 2. Parse with `js-yaml` as a direct dependency
+
 The block's content is parsed with `js-yaml`'s safe `load`. The result must be a plain object, or the deck reports an error. Each supported key's type is checked by hand: `theme` must be a string, `animations` a boolean, and `include_css_files` an array of strings.
 
-- *Why*: the spec promises YAML (inline `[a, b]` lists, block `- a` lists, quoted strings), and a hand-rolled parser would get edge cases wrong. `js-yaml` is already in the tree, as a transitive dependency of `semantic-release`.
-- *Must be a direct dependency*: end users install with `npm i -g`, and transitive dev tooling is not guaranteed to exist at runtime.
-- *Alternative*: `gray-matter`. Rejected, because its detection rules differ from ours (it treats any leading `---` block as front matter, which would break today's decks that start with `---`).
+- _Why_: the spec promises YAML (inline `[a, b]` lists, block `- a` lists, quoted strings), and a hand-rolled parser would get edge cases wrong. `js-yaml` is already in the tree, as a transitive dependency of `semantic-release`.
+- _Must be a direct dependency_: end users install with `npm i -g`, and transitive dev tooling is not guaranteed to exist at runtime.
+- _Alternative_: `gray-matter`. Rejected, because its detection rules differ from ours (it treats any leading `---` block as front matter, which would break today's decks that start with `---`).
 
 ### 3. Strip before parsing; the parser stays config-agnostic
+
 `MarkdownParser.mdToSlides` receives the already-stripped `body`. `Presentomatic.svelte` calls the front-matter module first, keeps `config`, and passes `body` on. `MarkdownParser` keeps one job, and its existing tests are unaffected.
 
 ### 4a. Theme contract: CSS custom properties
+
 Themes are sets of CSS custom properties. Fonts and layout are never touched. The four existing variables stay (`--title-slide-bg`, `--title-slide-fg`, `--normal-slide-bg`, `--normal-slide-fg`), and the hard-coded colors in `presentomatic.scss` become new variables:
 
-| Variable | Replaces | Used for |
-| --- | --- | --- |
-| `--title-slide-link` | `#ccf` | links on title slides |
-| `--normal-slide-link` | (Markdown CSS link color) | links on content slides; falls back to the Markdown CSS's own link color when unset |
-| `--code-bg` / `--code-fg` | `#333` / `#999` | code block background and base text (`.hljs` currently overrides the code style's own background) |
-| `--nav-border` / `--nav-selected` | `black` / `red` | navigation button border and selected-slide border |
+| Variable                          | Replaces                  | Used for                                                                                          |
+| --------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------- |
+| `--title-slide-link`              | `#ccf`                    | links on title slides                                                                             |
+| `--normal-slide-link`             | (Markdown CSS link color) | links on content slides; falls back to the Markdown CSS's own link color when unset               |
+| `--code-bg` / `--code-fg`         | `#333` / `#999`           | code block background and base text (`.hljs` currently overrides the code style's own background) |
+| `--nav-border` / `--nav-selected` | `black` / `red`           | navigation button border and selected-slide border                                                |
 
 `default` sets every variable to today's literal value, so the `default` theme renders exactly as now (spec: "Default theme preserves the current look"). `Presentomatic.svelte` sets `document.documentElement.dataset.theme` to the resolved name, as a styling and debugging hook.
 
 ### 4b. Palettes are data, injected with zero specificity
+
 `src/themes/palettes.ts` holds one entry per theme: `{ base: 'light' | 'dark', vars: { ... }, codeStyle: () => import('...') }`. The app injects one `<style>` element containing `:where(:root) { --var: value; ... }` for the selected palette.
 
-- *Why `:where`*: zero specificity means a user's `:root { ... }` (specificity 0,1,0) always wins, whatever the stylesheet order. Vite's dev style injection and `<svelte:head>` links don't guarantee an order.
-- *Why data, not SCSS*: one source of truth that unit tests can check. Every palette must define every variable, text/background pairs must meet WCAG AA contrast, and the palette names must match `THEME_NAMES`.
-- *Alternative*: one SCSS block per theme under `:where(:root[data-theme='...'])`. Rejected, because nothing could test them, and every palette's CSS would ship in the main bundle.
+- _Why `:where`_: zero specificity means a user's `:root { ... }` (specificity 0,1,0) always wins, whatever the stylesheet order. Vite's dev style injection and `<svelte:head>` links don't guarantee an order.
+- _Why data, not SCSS_: one source of truth that unit tests can check. Every palette must define every variable, text/background pairs must meet WCAG AA contrast, and the palette names must match `THEME_NAMES`.
+- _Alternative_: one SCSS block per theme under `:where(:root[data-theme='...'])`. Rejected, because nothing could test them, and every palette's CSS would ship in the main bundle.
 - `colors.scss` keeps the `default` values under `:where(:root)` as a fallback (for example, in tests or before the fetch completes). A test asserts they equal the `default` palette.
 - `frontMatter.js` exports `THEME_NAMES` as a plain array and does not import `palettes.ts`, so the Node CLI (`pdf` page counting) never evaluates browser CSS imports. A test asserts `THEME_NAMES` equals the palette keys.
 
 ### 4c. Theme-dependent styles are loaded dynamically, before the first slide
+
 The static imports of `github-markdown-css/github-markdown-light.css` and `highlight.js/scss/github-dark.scss` in `Presentomatic.svelte` are removed. After parsing the front matter, the app:
 
 1. dynamically imports `github-markdown-light.css` or `github-markdown-dark.css` according to the palette's `base`
@@ -86,24 +94,30 @@ Mermaid: Mermaid 12 picks a theme per diagram type (for example `redux-color` wi
 `mermaidThemeConfig(palette)` in `palettes.ts` builds this config (or `null`), and `Presentomatic.svelte` passes it to `Slide.svelte` as the `mermaidTheme` prop.
 
 ### 4d. Markdown surfaces follow the palette
+
 `github-markdown-css` hard-codes GitHub's greys for table rows and borders, `pre` (including the box behind diagrams), blockquote borders, and heading rules. On Nord or Solarized those clashed with the palette. For every theme except `default`, `presentomatic.scss` derives these surfaces from the slide's own text color with `color-mix(... currentColor N%, transparent)`, under `:where(:root[data-theme]:not([data-theme='default'])) div.slide`. This needs no extra variables, fits every palette and title slides automatically, and leaves `default` pixel-identical. `:where` keeps the specificity low enough for presentation CSS to override.
 
 ### 4e. Fixes found while moving colors to variables
+
 - `--normal-slide-bg` was documented as the content-slide background but was never applied (the white came from `github-markdown-light.css`). `div.slide` now sets `background-color: var(--normal-slide-bg)`, which is still `white` for `default`.
 - `MermaidOverlay.svelte` hard-coded a `#fff` panel behind fullscreen diagrams, which would be unreadable with dark diagram text. It now uses `--normal-slide-bg`.
 
 Code styles come from the installed `highlight.js` (`styles/` and `styles/base16/`), for example `nord.css`, `base16/dracula.css`, `base16/solarized-light.css`, `base16/gruvbox-dark-medium.css`, `tokyo-night-dark.css`, `rose-pine.css`, and `rose-pine-dawn.css`. `default` keeps `github-dark` and `dark` uses `github-dark-dimmed`. `catppuccin-mocha` has no bundled `highlight.js` style, so it uses `catppuccin-mocha.css` from the official, MIT-licensed `@catppuccin/highlightjs` package (a new runtime dependency, about 28 KB).
 
 ### 5. One effective animation flag
+
 `disableAnimations = urlHasNoAnimations || config.animations === false`. It replaces the current URL-only flag, and the same prop flows into `Slide.svelte` and `Navigation.svelte`. `Slide.svelte` already skips both entrance animations and `animate-li` hiding when `disableAnimations` is true, so it needs no new logic. Arrow keys still step through `animate-li` items (all visible), which is today's `?no-animations` behavior.
 
 ### 6. CSS selection resolved against `CSS_FILES`
+
 If `include_css_files` is absent, the effective list is `CSS_FILES`. If it's present, the effective list is the listed names that appear in `CSS_FILES`, in the listed order. Names not in `CSS_FILES` produce a console warning. The `<svelte:head>` loop iterates the effective list. Comparison is by exact file name, since `CSS_FILES` contains bare names from the top-level `readdir`.
 
 ### 7. Errors render in place of slides; warnings go to the console
+
 If `errors` is non-empty, `Presentomatic.svelte` renders an error panel that lists them (file name plus messages) and renders no slides. Warnings (unknown keys, unknown theme, unlisted CSS) go to `console.warn` and rendering continues. Hard errors are reserved for cases where the author's intent can't be determined, as the spec requires.
 
 ### 8. `pdf` counts pages from the stripped body
+
 `presentomatic.js` imports the front-matter module and counts `---` lines in `body` instead of the raw file. Nothing else in the `pdf` flow changes, because `?no-animations` already forces animations off.
 
 ## Risks / Trade-offs

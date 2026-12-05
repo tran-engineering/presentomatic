@@ -106,7 +106,7 @@ include_css_files: [brand.css]
 - Leaving a key out, or leaving its value empty (`theme:`), uses the default. An explicit `null` or `~` is reported as an error.
 - Lists can be written inline (`[a.css, b.css]`) or one item per line (`- a.css`).
 - `?no-animations` in the URL always turns animations off, even with `animations: true`. PDF export relies on this.
-- If the block is not valid YAML, or a value has the wrong type (for example `animations: yes`: use `true` or `false`), the deck shows an error naming the problem instead of the slides. Unknown keys, unknown theme names, and CSS files that don't exist are ignored, with a warning in the browser console.
+- If the block is not valid YAML, or a value has the wrong type (for example `animations: yes`: use `true` or `false`), the deck shows an error naming the problem instead of the slides. An unknown theme name falls back to `default`, and a listed CSS file that doesn't exist is skipped. Both still show the slides, with a dismissible notice in the top-right corner naming the problem (for a theme, it lists the available themes). The notice is not shown with `?no-animations`, so it never appears in PDF exports. Unknown keys are ignored, with a warning in the browser console only.
 
 ## Presenting
 
