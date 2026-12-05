@@ -53,9 +53,7 @@
   }
 
   function resizeCanvas() {
-    console.log('resizeCanvas called', canvas);
     if (!canvas) return;
-    console.log('resize', window.innerWidth, window.innerHeight);
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
@@ -71,7 +69,6 @@
 
   $: {
     if (canvas) {
-      console.log('canvas size:', canvas.width, canvas.height);
       resizeCanvas();
     }
 

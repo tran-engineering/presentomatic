@@ -140,11 +140,9 @@
     // Dynamic import mermaid only when needed
     const mermaidNodes = slideContainer.querySelectorAll('pre[mermaid]');
     if (mermaidNodes.length > 0) {
-      console.log('mermaidy');
       rendering.push(
         import('mermaid')
           .then(({ default: mermaid }) => {
-            console.log('mermaid loaded');
             if (mermaidTheme) {
               mermaid.initialize({ startOnLoad: false, ...mermaidTheme });
             }

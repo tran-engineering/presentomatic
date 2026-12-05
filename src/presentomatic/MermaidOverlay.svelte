@@ -46,7 +46,6 @@
   }
 
   function onclick(ev: MouseEvent) {
-    console.log('ah');
     if (ev.target === container) onclose();
   }
 </script>

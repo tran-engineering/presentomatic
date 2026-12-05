@@ -26,7 +26,6 @@ export class MarkdownParser {
   }
 
   static htmlToSlides(allHtml: string): Slide[] {
-    console.log('htmlToSlides', allHtml);
     return allHtml.split('<hr>').map((html, page) => {
       const comments = html.match(/<!-- (.*?) -->/);
       const newHtml = html
