@@ -1,3 +1,9 @@
+# [2.30.0](https://github.com/tran-engineering/presentomatic/compare/v2.29.0...v2.30.0) (2026-12-05)
+
+### Features
+
+* show a progress bar along the bottom edge while presenting ([1b11304](https://github.com/tran-engineering/presentomatic/commit/1b11304cf0659d024bbe6ccbdf3af8f66b9e1985))
+
 # [2.29.0](https://github.com/tran-engineering/presentomatic/compare/v2.28.0...v2.29.0) (2026-12-05)
 
 ### Features
