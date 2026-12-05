@@ -5,6 +5,15 @@ main {
   height: 100vh;
 }
 
+// Mermaid appends one hidden `div.mermaidTooltip` to <body> for flowcharts and never
+// removes it. It is `position: absolute` without `top`/`left`, so it sits in normal flow
+// just below the 100vh <main> and makes the page scroll. Pin it to the top-left corner;
+// Mermaid's inline `left`/`top` still place it when a tooltip is actually shown.
+body > .mermaidTooltip {
+  top: 0;
+  left: 0;
+}
+
 main {
   font-family: 'SN Pro', sans-serif !important;
 }
