@@ -1,3 +1,9 @@
+## [2.30.2](https://github.com/tran-engineering/presentomatic/compare/v2.30.1...v2.30.2) (2026-12-07)
+
+### Bug Fixes
+
+* **deps:** update dependency css-reset-and-normalize to v3 ([#142](https://github.com/tran-engineering/presentomatic/issues/142)) ([e0996c1](https://github.com/tran-engineering/presentomatic/commit/e0996c14b05d6532905eed8f48469e6bfd0f2472))
+
 ## [2.30.1](https://github.com/tran-engineering/presentomatic/compare/v2.30.0...v2.30.1) (2026-12-05)
 
 ### Bug Fixes
