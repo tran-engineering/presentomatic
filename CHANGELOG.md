@@ -1,3 +1,9 @@
+## [2.30.3](https://github.com/tran-engineering/presentomatic/compare/v2.30.2...v2.30.3) (2026-12-21)
+
+### Bug Fixes
+
+* **deps:** update dependency mermaid to v13 ([#146](https://github.com/tran-engineering/presentomatic/issues/146)) ([20fad72](https://github.com/tran-engineering/presentomatic/commit/20fad728086ee63e3e46dafe04fbb471855f382d))
+
 ## [2.30.2](https://github.com/tran-engineering/presentomatic/compare/v2.30.1...v2.30.2) (2026-12-07)
 
 ### Bug Fixes
