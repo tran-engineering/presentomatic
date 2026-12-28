@@ -1,3 +1,9 @@
+## [2.30.4](https://github.com/tran-engineering/presentomatic/compare/v2.30.3...v2.30.4) (2026-12-28)
+
+### Bug Fixes
+
+* **deps:** update dependency puppeteer to v26 ([#148](https://github.com/tran-engineering/presentomatic/issues/148)) ([93843be](https://github.com/tran-engineering/presentomatic/commit/93843be0c317af48bb430fd5e2bac50ae0bbcb9a))
+
 ## [2.30.3](https://github.com/tran-engineering/presentomatic/compare/v2.30.2...v2.30.3) (2026-12-21)
 
 ### Bug Fixes
